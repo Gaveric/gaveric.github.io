@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Репетиция: сет на 18</title>
+<style>
+  * { box-sizing: border-box; }
+  :root { --fs: 15px; --bg:#0F141B; --card:#171E28; --fg:#E8E6E1;
+          --primary:#8FB3D9; --accent:#3FBF7F; --muted:#7C8698;
+          --border:#2A3442; --chord:#22C55E; --lyric:#F2F0EA; --onbtn:#0F141B;
+          --sec:#F0B93C; --title:#4ADE80; }
+  body.day { --bg:#FAFAFA; --card:#FFFFFF; --fg:#2C2C2C;
+             --primary:#1B2A4A; --accent:#1B7D46; --muted:#8C8A84;
+             --border:#E9E9E8; --chord:#065F46; --lyric:#111111; --onbtn:#FFFFFF;
+             --sec:#B8860B; --title:#047857; }
+  body { font-family:-apple-system,"Segoe UI",Arial,sans-serif; background:var(--bg);
+         color:var(--fg); margin:0; font-size:var(--fs); line-height:1.45; }
+  .wrap { max-width: 900px; margin:0 auto; padding:16px 14px 90px; }
+  h1 { color:var(--primary); font-size:1.5em; margin:.2em 0 .4em; }
+  a { color:var(--primary); }
+  .topnav { display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+  .topnav a { color:var(--primary); text-decoration:none; font-weight:600; font-size:.9em;
+              max-width:32vw; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .topnav a:hover { text-decoration:underline; }
+  .topnav .navpos { color:var(--muted); font-size:.85em; margin-left:auto; }
+  .controls { position:sticky; top:0; background:var(--bg); padding:8px 0;
+              border-bottom:1px solid var(--border); z-index:10; margin-bottom:12px; }
+  .controls button { font-size:1.05em; padding:7px 14px; margin-right:6px;
+                     border:1px solid var(--primary); background:var(--card); color:var(--primary);
+                     border-radius:8px; cursor:pointer; transition:transform .05s, background .15s; }
+  .controls button:hover { background:var(--primary); color:var(--onbtn); }
+  .controls button:active { transform:scale(.94); }
+  .controls button.on { background:var(--primary); color:var(--onbtn); }
+  .controls .sep { color:var(--muted); margin:0 8px; }
+  .controls .lbl { font-weight:600; color:var(--primary); margin-right:8px; }
+  .controls .hideable { display:inline-flex; align-items:center;
+                        transition:opacity .2s ease, transform .2s ease; }
+  body.hide-ctrl .controls .hideable { opacity:0; transform:translateX(-10px);
+                                       pointer-events:none; }
+  select.scrollspeed { font-size:12px; padding:3px 4px; border-radius:6px; margin-left:6px; }
+  .seclist { background:var(--card); border:1px solid var(--border); border-radius:8px;
+             padding:10px 14px; margin-bottom:12px; }
+  .seclist .item { display:flex; flex-wrap:wrap; gap:4px 10px; padding:3px 0;
+                   border-bottom:1px dashed var(--border); font-size:.9em; }
+  .seclist .item:last-child { border-bottom:0; }
+  .seclist .sname { font-weight:700; color:var(--sec); min-width:110px; }
+  .seclist .bars { color:var(--muted); }
+  .seclist .chords-i { color:var(--chord); font-weight:600; }
+  .sheet { background:var(--card); border:1px solid var(--border); border-radius:8px;
+           padding:10px 14px;
+           font-family:"Cascadia Mono","JetBrains Mono",Consolas,"Courier New",monospace;
+           white-space:pre-wrap; line-height:0.8; font-size:var(--fs); letter-spacing:-0.03em; }
+  .gap { height:0.9em; }
+  .rep { display:flex; align-items:center; gap:12px; color:var(--sec);
+         font-weight:700; font-size:.85em; margin:6px 0; user-select:none; }
+  .rep::before, .rep::after { content:""; flex:1;
+         border-top:2px solid color-mix(in srgb, var(--sec) 55%, transparent); }
+  .sec { font-weight:700; color:var(--sec); margin-top:.45em; }
+  .chords { color:var(--chord); font-weight:700; font-size:1.08em; }
+  .lyric { color:var(--lyric); font-weight:600; }
+  table.toc { width:100%; border-collapse:collapse; background:var(--card);
+              border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  table.toc th, table.toc td { padding:7px 10px; border-bottom:1px solid var(--border);
+              text-align:left; font-size:.9em; }
+  table.toc th { background:var(--primary); color:var(--onbtn); }
+  table.toc tr:last-child td { border-bottom:0; }
+  table.toc tr.active td { background:rgba(63,191,127,.14); }
+  table.toc .num { color:var(--muted); width:2.5em; }
+  table.toc a { text-decoration:none; }
+  table.toc a:hover { text-decoration:underline; }
+  table.toc .ti { display:block; font-weight:700; }
+  table.toc .ar { display:block; font-size:.78em; color:var(--muted); font-weight:400; margin-top:1px; }
+  table.toc .songcell { display:flex; align-items:flex-start; gap:8px; }
+  table.toc .songcell .slink { flex:1; min-width:0; }
+  table.toc .songcell .dl { margin:3px 0 0; white-space:nowrap; flex:none; }
+  table.toc .key { display:inline-block; margin-left:8px; vertical-align:2px;
+                   border:1px solid var(--sec); color:var(--sec); border-radius:10px;
+                   padding:0 8px; font-size:.72em; font-weight:700; letter-spacing:.03em; }
+  table.toc .flag { display:inline-block; margin:0 3px; font-size:.85em; opacity:.85; }
+  table.toc td.flags { white-space:nowrap; text-align:center; }
+  table.toc tr.drow > td { background:var(--card); padding:4px 18px 10px; }
+  table.toc .dtxt { white-space:pre-wrap; font-size:.85em; color:var(--lyric); }
+  table.toc .flagbtn { cursor:pointer; }
+  table.toc .flagbtn.on { opacity:1; text-decoration:underline; }
+  .src-tag { font-size:.75em; color:var(--muted); }
+  .dl { color:var(--accent); text-decoration:none; font-size:.85em; margin-left:6px; }
+  .dl:hover { text-decoration:underline; }
+  .hint { color:var(--muted); font-size:.85em; }
+  .reh-card { background:var(--card); border:1px solid var(--border); border-radius:8px;
+              padding:14px 18px; margin-bottom:14px; }
+  .sub { color:var(--muted); font-size:.85em; margin-bottom:10px; }
+  .songhead { background:var(--card); border:1px solid var(--border);
+              border-left:4px solid var(--sec); border-radius:8px;
+              padding:10px 14px; margin-bottom:10px; }
+  .songhead h1 { margin:0 0 2px; font-size:1.35em; color:var(--title); }
+  .keybadge { display:inline-block; vertical-align:middle; margin-left:8px;
+              background:color-mix(in srgb, var(--sec) 15%, transparent);
+              color:var(--sec); border:1px solid var(--sec); border-radius:12px;
+              padding:1px 10px; font-size:.72em; font-weight:700; letter-spacing:.03em; }
+  select.keyseld { vertical-align:middle; margin-left:8px;
+              background:color-mix(in srgb, var(--sec) 15%, transparent);
+              color:var(--sec); border:1px solid var(--sec); border-radius:12px;
+              padding:1px 6px; font-size:.72em; font-weight:700; letter-spacing:.03em;
+              font-family:inherit; cursor:pointer; }
+  select.keyseld option { color:#111; background:#fff; }
+  .songhead .uglink { font-size:.85em; font-weight:400; margin-left:10px; white-space:nowrap; }
+  .songnote { background:var(--card); border:1px dashed var(--sec); border-radius:8px;
+              padding:6px 12px; margin-bottom:10px; font-size:.9em;
+              white-space:pre-wrap; }
+  details.note, details.cust { margin-bottom:10px; }
+  .datarow { display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; }
+  .datarow details.note, .datarow details.cust { flex:1; min-width:0; margin-bottom:0; }
+  .datarow .chordbtn { flex:none; margin-top:3px; white-space:nowrap; }
+  .datarow .dtools { flex:none; display:flex; align-items:center; gap:6px; margin-top:3px; }
+  .datarow .dtools .chordbtn { margin-top:0; }
+  button.chordbtn { background:var(--card); border:1px solid var(--border); color:var(--fg);
+                    border-radius:6px; padding:4px 10px; font-size:.85em; cursor:pointer;
+                    font-family:inherit; }
+  button.chordbtn:hover { border-color:var(--accent); }
+  button.chordbtn.on { background:var(--accent); color:var(--onbtn); border-color:var(--accent); }
+  details.note > summary, details.cust > summary { cursor:pointer; font-size:.85em;
+              color:var(--sec); font-weight:700; list-style:none; }
+  details.note > summary::before, details.cust > summary::before { content:"▸ "; }
+  details.note[open] > summary::before, details.cust[open] > summary::before { content:"▾ "; }
+  details.note > .songnote, details.cust > .custom { margin-top:4px; }
+  .cust-title { font-weight:700; color:var(--sec); font-size:.9em; margin-bottom:4px; }
+  .songpage.hidetchords .sheet .chords { display:none; }
+  .cust-ch { color:var(--chord); font-weight:700; font-size:1.08em; }
+  .cust-line { color:var(--ink); }
+  #scrollbar { position:fixed; bottom:0; left:0; height:3px; width:0;
+               background:var(--accent); z-index:50; transition:width .1s linear; }
+  .page { display:none; }
+  @media (max-width:640px) {
+    .wrap { padding:10px 8px 90px; }
+    h1 { font-size:1.3em; }
+    .sheet { font-size:1em; padding:8px 10px; }
+    .controls button { padding:10px 14px; font-size:1.1em; }
+    .seclist, table.toc { font-size:.95em; }
+    .datarow { flex-direction:column; gap:6px; }
+    .datarow details.note, .datarow details.cust { width:100%; }
+    .datarow .dtools { margin-top:2px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="page" id="toc">
+  <div class="topnav"><a href="/">← Главная</a></div>
+  <h1><span style="color:var(--accent)">сет на 18</span> <span class="hint">песен: 13 · 29.11.2026</span></h1>
+  <table class="toc"><tr><th>№</th><th>Песня</th><th></th><th>Тон.</th></tr>
+<tr><td class="num">1</td><td><div class="songcell"><a class="slink" href="#s-75"><span class="ti">Про любовь</span><span class="ar">Фабрика</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/5248857" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-75-cust',this)">🎸</span></td><td class="keycol">Am</td></tr><tr class="drow" id="d-75-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-ch">куп.Am С F Dm G</div>
+<div class="cust-line">пр. AM DM G E-AM DM E E-</div>
+<div class="cust-ch">проигрыш Am Dm G E</div></div></td></tr>
+<tr><td class="num">2</td><td><div class="songcell"><a class="slink" href="#s-76"><span class="ti">Седьмой лепесток</span><span class="ar">Токарев Антон</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/2421807" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"><span class="flag flagbtn" title="Комментарий — нажмите" onclick="toggleDetail('d-76-note',this)">✎</span><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-76-cust',this)">🎸</span></td><td class="keycol">C#m</td></tr><tr class="drow" id="d-76-note" style="display:none"><td colspan="4"><div class="dtxt">Гитара: в конце (соло) повисеть.</div></td></tr><tr class="drow" id="d-76-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-ch">C# B A#.. (A G# C#) C# D# E F#</div>
+<div class="cust-line"> (за первым проходом, второй раз - без)</div></div></td></tr>
+<tr><td class="num">3</td><td><div class="songcell"><a class="slink" href="#s-73"><span class="ti">Ясный мой свет</span><span class="ar">Т.Буланова</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/2454022" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"><span class="flag flagbtn" title="Комментарий — нажмите" onclick="toggleDetail('d-73-note',this)">✎</span><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-73-cust',this)">🎸</span></td><td class="keycol">Gm</td></tr><tr class="drow" id="d-73-note" style="display:none"><td colspan="4"><div class="dtxt">1. На куплетах - одна гитара.
+2. На припевах - октавы - какие узнаем позже</div></td></tr><tr class="drow" id="d-73-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-line">Куп.:Gm\Bb\F\Cm7-Gm\Bb\Cm\Cm\Dm\Gm… Прехорус: Cm\Cm\Gm\Gm\Cm\Cm\D7\D7…… Припев:Gm\Dm\Cm\D7Gm-Gm\Dm\Cm\BbGm</div></div></td></tr>
+<tr><td class="num">4</td><td><div class="songcell"><a class="slink" href="#s-71"><span class="ti">Люби меня, люби</span><span class="ar">Отпетые Мошенники</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/2465190" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"><span class="flag flagbtn" title="Комментарий — нажмите" onclick="toggleDetail('d-71-note',this)">✎</span><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-71-cust',this)">🎸</span></td><td class="keycol">G</td></tr><tr class="drow" id="d-71-note" style="display:none"><td colspan="4"><div class="dtxt">1. На куплете РАЙТ - добавить динамики
+2. На Припеве - пульсация (чёс) -должна быть постоянно.</div></td></tr><tr class="drow" id="d-71-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-ch">F C G D</div></div></td></tr>
+<tr><td class="num">5</td><td><div class="songcell"><a class="slink" href="#s-80"><span class="ti">Медведица</span><span class="ar">МумийТроль</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/2411517" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-80-cust',this)">🎸</span></td><td class="keycol">Em</td></tr><tr class="drow" id="d-80-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-ch">E C G B. C A B A G F#.</div></div></td></tr>
+<tr><td class="num">6</td><td><div class="songcell"><a class="slink" href="#s-86"><span class="ti">Новогодняя</span><span class="ar">Дискотека Авария</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/2414053" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"><span class="flag flagbtn" title="Комментарий — нажмите" onclick="toggleDetail('d-86-note',this)">✎</span><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-86-cust',this)">🎸</span></td><td class="keycol">Gm</td></tr><tr class="drow" id="d-86-note" style="display:none"><td colspan="4"><div class="dtxt">1. I -2к Интро
+2. I -2к «С Новым годом!»
+3. II-4к Вступление 
+4. III 2к\I 2r Куплет
+5. II -4к Припев
+6. I - 2к Проигрыш
+7. 1к Пауза (Дед мороз)
+8. III 2к\I 2r Куплент(реп)
+9. II - 4к Припев
+10. 6к(0-4к\I -2к) Куплет (рэп)
+11. хлоп 4к Разгон (нана) 
+12. I - 4к Бридж (нана)</div></td></tr><tr class="drow" id="d-86-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-ch">I - Gm|Cm-F|A#|Am-D|</div>
+<div class="cust-ch">II - Gm|C|D|Gm|Gm|C|D</div>
+<div class="cust-ch">III - Gm|Gm|F|D</div></div></td></tr>
+<tr><td class="num">7</td><td><div class="songcell"><a class="slink" href="#s-69"><span class="ti">Беги от меня</span><span class="ar">Гости из будущего</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/3709592" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-69-cust',this)">🎸</span></td><td class="keycol">C#m</td></tr><tr class="drow" id="d-69-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-ch">C#m E A B.  ???C#BmEAF#BmG#</div></div></td></tr>
+<tr><td class="num">8</td><td><div class="songcell"><a class="slink" href="#s-84"><span class="ti">Невеста</span><span class="ar">Глюкоза</span></a></div></td><td class="flags"><span class="flag flagbtn" title="Комментарий — нажмите" onclick="toggleDetail('d-84-note',this)">✎</span><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-84-cust',this)">🎸</span></td><td class="keycol">—</td></tr><tr class="drow" id="d-84-note" style="display:none"><td colspan="4"><div class="dtxt">1. В яме без баса и ударных. 
+2. Гитары без квака.
+3. Соло без перегибов.
+4. Тональность A#.
+5. Вместо хэта - по ободу малого - в куплете, всуплении.
+6.На куплете Бочка, мал, мал. (т.е бочка одна)
+7. Партии - на куплете разрядить (разгрузить) ритм гитару.</div></td></tr><tr class="drow" id="d-84-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-ch">тональность A#</div>
+<div class="cust-line">Куплет: Гит. (С) в куплете без рифа, 2 гит (А) п.м. только в сильные доли</div>
+<div class="cust-line">Бас каждый аккорд играть на одной ноте</div>
+<div class="cust-line">Припев:</div>
+<div class="cust-line">гитары - разные партии (А-проходка от А#-c/c#/d/d#</div>
+<div class="cust-line">3 куп - тома Настя Тёма</div>
+<div class="cust-line">на провале разгонять публику</div></div></td></tr>
+<tr><td class="num">9</td><td><div class="songcell"><a class="slink" href="#s-72"><span class="ti">Я делаю шаг</span><span class="ar">The Hatters</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/3612668" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"><span class="flag flagbtn" title="Комментарий — нажмите" onclick="toggleDetail('d-72-note',this)">✎</span><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-72-cust',this)">🎸</span></td><td class="keycol">E</td></tr><tr class="drow" id="d-72-note" style="display:none"><td colspan="4"><div class="dtxt">1. БАС: нет бочки - не играть (не только здесь)
+2. Гитара: на рэпе -проводить аккорды, когда разгон - чёс</div></td></tr><tr class="drow" id="d-72-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-ch">E C# G#</div></div></td></tr>
+<tr><td class="num">10</td><td><div class="songcell"><a class="slink" href="#s-85"><span class="ti">Barbie girl</span><span class="ar">Aqua</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/aqua/barbie-girl-chords-1682339" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"><span class="flag flagbtn" title="Комментарий — нажмите" onclick="toggleDetail('d-85-note',this)">✎</span><span class="flag flagbtn" title="Свои аккорды — нажмите" onclick="toggleDetail('d-85-cust',this)">🎸</span></td><td class="keycol">C#m</td></tr><tr class="drow" id="d-85-note" style="display:none"><td colspan="4"><div class="dtxt">1 - Переклич. - прямая бочка + бас
+2 - Припев пр. бочка+бас+1 гит.(плавно проводить)
+0,25 -ДОп такт (пауза
+2 - Куплет - барабанный бит, бас, 1 гит п.м.
+1 - Прехорус 
+2 - Припев
+2 - Бридж
+0,25 ДОп. такт.
+2 - Куплет
+2 - Прехорус
+4 - Припув
+2 - Бридж
+---- Аутро - перекличка</div></td></tr><tr class="drow" id="d-85-cust" style="display:none"><td colspan="4"><div class="dtxt"><div class="cust-ch">Вступ:C#m-F#m/B-E-// C#m/F#m/Bsus2/B</div>
+<div class="cust-ch">Прип:C#m-F#m/B-E-// C#m/F#m/Bsus2/B (2)</div>
+<div class="cust-line">Купл:C#m/F#m/B/C#m (2) C#m-F#m/B-E-// C#m/F#m/Bsus2/B (1)</div>
+<div class="cust-ch">Бридж: A B/ Gm# Cm# (4)</div></div></td></tr>
+<tr><td class="num">11</td><td><div class="songcell"><a class="slink" href="#s-88"><span class="ti">All That She Wants</span><span class="ar">Ace of Base</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/ace-of-base/all-that-she-wants-chords-1714356" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"></td><td class="keycol">F#m</td></tr>
+<tr><td class="num">12</td><td><div class="songcell"><a class="slink" href="#s-91"><span class="ti">The Cardigans — My Favourite Game</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/the-cardigans/my-favourite-game-chords-677867" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"></td><td class="keycol">A#m</td></tr>
+<tr><td class="num">13</td><td><div class="songcell"><a class="slink" href="#s-94"><span class="ti">The Offspring — The Kids Aren&#x27;t Alright</span></a> <a class="dl" href="https://tabs.ultimate-guitar.com/tab/the-offspring/the-kids-arent-alright-chords-844306" target="_blank" title="Открыть на Ultimate Guitar">UG ↗</a></div></td><td class="flags"></td><td class="keycol">Am</td></tr>
+</table>
+  <p class="hint" style="margin-top:14px">Клик по песне — её страница с аккордами.
+  На странице: шрифт A−/A+, транспонирование ♭/♯, структура секций, автопрокрутка.
+  Кнопка «назад» или оглавление — вверху страницы.</p>
+</div>
+<div class="page songpage" id="s-75" data-song-id="75" data-base-shift="0" data-shift="0" data-fs="15" data-prev="#toc" data-next="#s-76">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#toc">Оглавление</a><span class="navpos">1/13</span><a href="#s-76">Токарев Антон — Седьмой лепесток ›</a></div>
+
+  <div class="songhead">
+    <h1>Фабрика — Про любовь<select class="keyseld" data-sid="75" data-cur="Am" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m">C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em">Em</option><option value="Fm">Fm</option><option value="F#m">F#m</option><option value="Gm">Gm</option><option value="G#m">G#m</option><option value="Am" selected>Am</option><option value="A#m">A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/5248857" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Куплет 1</span><span class="bars">≈4 такт.</span><span class="chords-i">Am C F Dm7 G</span></div>
+<div class="item"><span class="sname">2. Куплет 2</span><span class="bars">≈4 такт.</span><span class="chords-i">Am C F Dm7 G</span></div>
+<div class="item"><span class="sname">3. Припев</span><span class="bars">≈8 такт.</span><span class="chords-i">Am F G E Dm7 E7</span></div>
+<div class="item"><span class="sname">4. Проигрыш</span><span class="bars">≈2 такт.</span><span class="chords-i">Am F G E</span></div>
+<div class="item"><span class="sname">5. Куплет 3</span><span class="bars">≈4 такт.</span><span class="chords-i">Am C F Dm7 G</span></div>
+<div class="item"><span class="sname">6. Куплет 4</span><span class="bars">≈4 такт.</span><span class="chords-i">Am C F Dm7 G</span></div>
+<div class="item"><span class="sname">7. Припев</span><span class="bars">≈10 такт.</span><span class="chords-i">Am F G E Dm7 E7</span></div>
+<div class="item"><span class="sname">8. Проигрыш</span><span class="bars">≈3 такт.</span><span class="chords-i">Am F G E</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-ch">куп.Am С F Dm G</div>
+<div class="cust-line">пр. AM DM G E-AM DM E E-</div>
+<div class="cust-ch">проигрыш Am Dm G E</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Куплет 1]</div>
+<div class="chords">Am</div>
+<div class="lyric">В кулочке моем звезда</div>
+<div class="chords">C</div>
+<div class="lyric">К уху приложу звенит</div>
+<div class="chords">F</div>
+<div class="lyric">Остальное ерунда</div>
+<div class="chords">Dm7         G</div>
+<div class="lyric">Так сердечко говорит</div>
+<div class="sec">[Куплет 2]</div>
+<div class="chords">Am</div>
+<div class="lyric">А у неба нету дна</div>
+<div class="chords">C</div>
+<div class="lyric">Как билетов нет в кино</div>
+<div class="chords">F</div>
+<div class="lyric">И сегодня до темна</div>
+<div class="chords">Dm7         G</div>
+<div class="lyric">Про одно все, про одно</div>
+<div class="sec">[Припев]</div>
+<div class="chords">Am          F</div>
+<div class="lyric">Про любовь, про тебя</div>
+<div class="chords">G        E</div>
+<div class="lyric">Про знакомые слова до боли</div>
+<div class="chords">Am            Dm7       E</div>
+<div class="lyric">Все, что ты мне ночью говорил</div>
+<div class="chords">E7</div>
+<div class="lyric">Ммм...</div>
+<div class="chords">Am          F</div>
+<div class="lyric">Про любовь, про тебя</div>
+<div class="chords">G        E</div>
+<div class="lyric">Про знакомые слова до боли</div>
+<div class="chords">Am            Dm7       E</div>
+<div class="lyric">Все, что ты мне ночью говорил</div>
+<div class="chords">E7</div>
+<div class="lyric">Ммм...</div>
+<div class="sec">[Проигрыш]</div>
+<div class="chords">Am F G E</div>
+<div class="lyric">Про любовь...</div>
+<div class="chords">Am F G E</div>
+<div class="lyric">Про любовь...</div>
+<div class="sec">[Куплет 3]</div>
+<div class="chords">Am</div>
+<div class="lyric">И приклеены на скотч</div>
+<div class="chords">C</div>
+<div class="lyric">Все кусочки от луны</div>
+<div class="chords">F</div>
+<div class="lyric">Виноваты на земле</div>
+<div class="chords">Dm7         G</div>
+<div class="lyric">А у неба нет вины</div>
+<div class="sec">[Куплет 4]</div>
+<div class="chords">Am</div>
+<div class="lyric">Я ладони так сложу</div>
+<div class="chords">C</div>
+<div class="lyric">Чтобы громче прокричать</div>
+<div class="chords">F</div>
+<div class="lyric">Для того я и живу</div>
+<div class="chords">Dm7         G</div>
+<div class="lyric">Чтоб слова тебе сказать</div>
+<div class="sec">[Припев]</div>
+<div class="chords">Am          F</div>
+<div class="lyric">Про любовь, про тебя</div>
+<div class="chords">G        E</div>
+<div class="lyric">Про знакомые слова до боли</div>
+<div class="chords">Am            Dm7       E</div>
+<div class="lyric">Все, что ты мне ночью говорил</div>
+<div class="chords">E7</div>
+<div class="lyric">Ммм...</div>
+<div class="chords">Am          F</div>
+<div class="lyric">Про любовь, про тебя</div>
+<div class="chords">G        E</div>
+<div class="lyric">Про знакомые слова до боли</div>
+<div class="chords">Am            Dm7       E</div>
+<div class="lyric">Все, что ты мне ночью говорил</div>
+<div class="chords">E7</div>
+<div class="lyric">Ммм...</div>
+<div class="chords">Am    F        G E</div>
+<div class="lyric">Про любовь, ла-ла-ла-ла-ла</div>
+<div class="chords">Am    F         G E</div>
+<div class="lyric">Ла-ла-ла-ла-ла</div>
+<div class="sec">[Проигрыш]</div>
+<div class="chords">Am F G E</div>
+<div class="lyric">Про любовь...</div>
+<div class="chords">Am F G E</div>
+<div class="lyric">Про любовь...</div>
+<div class="chords">Am</div>
+<div class="lyric">Про любовь...</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-76" data-song-id="76" data-base-shift="2" data-shift="0" data-fs="15" data-prev="#s-75" data-next="#s-73">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-75">‹ Фабрика — Про любовь</a><a href="#toc">Оглавление</a><span class="navpos">2/13</span><a href="#s-73">Т.Буланова — Ясный мой свет ›</a></div>
+
+  <div class="songhead">
+    <h1>Токарев Антон — Седьмой лепесток<select class="keyseld" data-sid="76" data-cur="C#m" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m" selected>C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em">Em</option><option value="Fm">Fm</option><option value="F#m">F#m</option><option value="Gm">Gm</option><option value="G#m">G#m</option><option value="Am">Am</option><option value="A#m">A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/2421807" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Куплет</span><span class="bars">≈4 такт.</span><span class="chords-i">C#m B E A G#</span></div>
+<div class="item"><span class="sname">2. Припев</span><span class="bars">≈8 такт.</span><span class="chords-i">A F#m7 C#m B</span></div>
+<div class="item"><span class="sname">3. Проигрыш <span class="hint">(без слов)</span></span><span class="bars">≈2 такт.</span><span class="chords-i">C#m G#m F#m7</span></div>
+<div class="item"><span class="sname">4. Куплет</span><span class="bars">≈11 такт.</span><span class="chords-i">C#m B E A G# F#m7</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  <details class="note"><summary>Комментарий</summary><div class="songnote">Гитара: в конце (соло) повисеть.</div></details>
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-ch">C# B A#.. (A G# C#) C# D# E F#</div>
+<div class="cust-line"> (за первым проходом, второй раз - без)</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Куплет]</div>
+<div class="chords">C#m  B      E  A C#m         B     E G#</div>
+<div class="lyric">Ароматы ванили, сладкой ваты клубы</div>
+<div class="chords">C#m  B      E  A C#m         B    E G#</div>
+<div class="lyric">Надо мной проплывают пропадая вдали</div>
+<div class="chords">C#m  B      E  A C#m         B    E G#</div>
+<div class="lyric">Заплетаются косы  виноградной лозы</div>
+<div class="chords">C#m    B  E    A C#m     B       E</div>
+<div class="lyric">Оставляя улыбки и немного слезы</div>
+<div class="sec">[Припев]</div>
+<div class="chords">A</div>
+<div class="lyric">А дождь на окнах рисует</div>
+<div class="chords">F#m7               C#m</div>
+<div class="lyric">Напоминая о твоих поцелуях</div>
+<div class="chords">B                             A</div>
+<div class="lyric">Все дело в том, что дождь ничем не рискует</div>
+<div class="chords">F#m7                   C#m  B</div>
+<div class="lyric">А я боюсь, что потерял тебя</div>
+<div class="chords">A</div>
+<div class="lyric">Я невозможно скучаю</div>
+<div class="chords">F#m7               C#m</div>
+<div class="lyric">Я очень болен, я почти умираю</div>
+<div class="chords">B                           A</div>
+<div class="lyric">А где-то ты и ничего не узнаешь</div>
+<div class="chords">F#m7               C#m  B</div>
+<div class="lyric">И я боюсь, что потерял тебя</div>
+<div class="sec">[Проигрыш]</div>
+<div class="chords">C#m G#m</div>
+<div class="chords">C#m F#m7</div>
+<div class="sec">[Куплет]</div>
+<div class="chords">C#m  B      E  A C#m         B  E G#</div>
+<div class="lyric">И по Малой Ордынке по Крещатику я</div>
+<div class="chords">C#m  B      E  A C#m         B     E G#</div>
+<div class="lyric">На веселых картинках мы не находим себя</div>
+<div class="chords">C#m  B      E  A C#m         B     E G#</div>
+<div class="lyric">Нам осталась в награду, может быть повезло</div>
+<div class="chords">C#m  B      E  A C#m         B     E</div>
+<div class="lyric">Горы и трава счастья, да седьмой лепесток</div>
+<div class="lyric">[Припев]           G</div>
+<div class="lyric">А дождь на окнах рисует</div>
+<div class="chords">F#m7               C#m</div>
+<div class="lyric">Напоминая о твоих поцелуях</div>
+<div class="chords">B                             A</div>
+<div class="lyric">Все дело в том, что дождь ничем не рискует</div>
+<div class="chords">F#m7                   C#m  B</div>
+<div class="lyric">А я боюсь, что потерял тебя</div>
+<div class="chords">A</div>
+<div class="lyric">Я невозможно скучаю</div>
+<div class="chords">F#m7               C#m</div>
+<div class="lyric">Я очень болен, я почти умираю</div>
+<div class="chords">B                           A</div>
+<div class="lyric">А где-то ты и ничего не узнаешь</div>
+<div class="chords">F#m7               C#m  B</div>
+<div class="lyric">И я боюсь, что потерял тебя</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-73" data-song-id="73" data-base-shift="0" data-shift="0" data-fs="15" data-prev="#s-76" data-next="#s-71">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-76">‹ Токарев Антон — Седьмой лепесток</a><a href="#toc">Оглавление</a><span class="navpos">3/13</span><a href="#s-71">Отпетые Мошенники — Люби меня, люби ›</a></div>
+
+  <div class="songhead">
+    <h1>Т.Буланова — Ясный мой свет<select class="keyseld" data-sid="73" data-cur="Gm" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m">C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em">Em</option><option value="Fm">Fm</option><option value="F#m">F#m</option><option value="Gm" selected>Gm</option><option value="G#m">G#m</option><option value="Am">Am</option><option value="A#m">A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/2454022" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Проигрыш <span class="hint">(без слов)</span></span><span class="bars">≈3 такт.</span><span class="chords-i">Gm B F Cm Dm</span></div>
+<div class="item"><span class="sname">2. Куплет</span><span class="bars">≈4 такт.</span><span class="chords-i">Gm B F Cm D# Dm</span></div>
+<div class="item"><span class="sname">3. Припев</span><span class="bars">≈8 такт.</span><span class="chords-i">Cm F Gm D7 Dm B</span></div>
+<div class="item"><span class="sname">4. Куплет</span><span class="bars">≈4 такт.</span><span class="chords-i">Gm B F Cm D# Dm</span></div>
+<div class="item"><span class="sname">5. Припев</span><span class="bars">≈8 такт.</span><span class="chords-i">Cm F Gm D7 Dm B</span></div>
+<div class="item"><span class="sname">6. Куплет</span><span class="bars">≈4 такт.</span><span class="chords-i">Gm Dm Cm B</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  <details class="note"><summary>Комментарий</summary><div class="songnote">1. На куплетах - одна гитара.
+2. На припевах - октавы - какие узнаем позже</div></details>
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-line">Куп.:Gm\Bb\F\Cm7-Gm\Bb\Cm\Cm\Dm\Gm… Прехорус: Cm\Cm\Gm\Gm\Cm\Cm\D7\D7…… Припев:Gm\Dm\Cm\D7Gm-Gm\Dm\Cm\BbGm</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Проигрыш]</div>
+<div class="chords">Gm B F Cm Dm</div>
+<div class="chords">Gm B F Cm Dm</div>
+<div class="chords">Gm B F Cm Dm</div>
+<div class="sec">[Куплет]</div>
+<div class="chords">Gm B</div>
+<div class="lyric">Где ж ты, мой свет, бродишь голову склоня</div>
+<div class="chords">F Cm D#</div>
+<div class="lyric">Дай же ответ, что не позабыл меня</div>
+<div class="chords">Gm B</div>
+<div class="lyric">Ведь писем нет вот уже четыре дня</div>
+<div class="chords">Cm Gm Dm Gm</div>
+<div class="lyric">Милый, не греши - напиши</div>
+<div class="sec">[Припев]</div>
+<div class="chords">Cm</div>
+<div class="lyric">Живу я без тебя словно во сне</div>
+<div class="chords">F Gm</div>
+<div class="lyric">Горю я без тебя словно в огне</div>
+<div class="chords">Cm</div>
+<div class="lyric">Прошу я напиши весточку мне</div>
+<div class="chords">F D7</div>
+<div class="lyric">Хоть строчечку ты напиши</div>
+<div class="chords">Gm Dm</div>
+<div class="lyric">Ясный мой свет, ты напиши мне</div>
+<div class="chords">Cm Dm Gm</div>
+<div class="lyric">Слезою дождя на мокром окне</div>
+<div class="chords">Gm B</div>
+<div class="lyric">Ясный мой свет, ты напиши мне</div>
+<div class="chords">Cm Dm Gm</div>
+<div class="lyric">Весенним лучом на белой стене</div>
+<div class="sec">[Куплет]</div>
+<div class="chords">Gm B</div>
+<div class="lyric">Мне нелегко, только чья же в том вина</div>
+<div class="chords">F Cm D#</div>
+<div class="lyric">Ты далеко, в целом мире я одна</div>
+<div class="chords">Gm B</div>
+<div class="lyric">Лишь высоко в небе грустная луна</div>
+<div class="chords">Cm Gm Dm Gm</div>
+<div class="lyric">Слышишь вздох души - напиши.</div>
+<div class="sec">[Припев]</div>
+<div class="chords">Cm</div>
+<div class="lyric">Живу я без тебя словно во сне</div>
+<div class="chords">F Gm</div>
+<div class="lyric">Горю я без тебя словно в огне</div>
+<div class="chords">Cm</div>
+<div class="lyric">Прошу я напиши весточку мне</div>
+<div class="chords">F D7</div>
+<div class="lyric">Хоть строчечку ты напиши</div>
+<div class="chords">Gm Dm</div>
+<div class="lyric">Ясный мой свет, ты напиши мне</div>
+<div class="chords">Cm Dm Gm</div>
+<div class="lyric">Слезою дождя на мокром окне</div>
+<div class="chords">Gm B</div>
+<div class="lyric">Ясный мой свет, ты напиши мне</div>
+<div class="chords">Cm Dm Gm</div>
+<div class="lyric">Весенним лучом на белой стене.</div>
+<div class="sec">[Куплет]</div>
+<div class="chords">Gm Dm</div>
+<div class="lyric">Ясный мой свет, ты напиши мне</div>
+<div class="chords">Cm Dm Gm</div>
+<div class="lyric">Слезою дождя на мокром окне</div>
+<div class="chords">Gm B</div>
+<div class="lyric">Ясный мой свет, ты напиши мне</div>
+<div class="chords">Cm Dm Gm</div>
+<div class="lyric">Весенним лучом на белой стене.</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-71" data-song-id="71" data-base-shift="0" data-shift="0" data-fs="15" data-prev="#s-73" data-next="#s-80">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-73">‹ Т.Буланова — Ясный мой свет</a><a href="#toc">Оглавление</a><span class="navpos">4/13</span><a href="#s-80">МумийТроль — Медведица ›</a></div>
+
+  <div class="songhead">
+    <h1>Отпетые Мошенники — Люби меня, люби<select class="keyseld" data-sid="71" data-cur="G" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="C">C</option><option value="C#">C#</option><option value="D">D</option><option value="D#">D#</option><option value="E">E</option><option value="F">F</option><option value="F#">F#</option><option value="G" selected>G</option><option value="G#">G#</option><option value="A">A</option><option value="A#">A#</option><option value="B">B</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/2465190" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Вступление <span class="hint">(без слов)</span></span><span class="bars">≈1 такт.</span><span class="chords-i">Fsus2 Cadd9 Gadd9 Dsus2</span></div>
+<div class="item"><span class="sname">2. Куплет</span><span class="bars">≈15 такт.</span><span class="chords-i">Am7 Bm7 Fm/E Cadd9 C Gadd9 G Dm7 Gadd4</span></div>
+<div class="item"><span class="sname">3. Припев</span><span class="bars">≈8 такт.</span><span class="chords-i">Fsus2 Cadd9 Gadd9 Dsus2 Gadd4 Dsus2/A</span></div>
+<div class="item"><span class="sname">4. Куплет</span><span class="bars">≈15 такт.</span><span class="chords-i">Am7 Bm7 Fm/E Cadd9 C Gadd9 G Dm7 Gadd4</span></div>
+<div class="item"><span class="sname">5. Припев</span><span class="bars">≈8 такт.</span><span class="chords-i">Fsus2 Cadd9 Gadd9 Dsus2 Gadd4 Dsus2/A</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  <details class="note"><summary>Комментарий</summary><div class="songnote">1. На куплете РАЙТ - добавить динамики
+2. На Припеве - пульсация (чёс) -должна быть постоянно.</div></details>
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-ch">F C G D</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Вступление]</div>
+<div class="chords">Fsus2 Cadd9 Gadd9 Dsus2 | x8</div>
+<div class="sec">[Куплет]</div>
+<div class="chords">Am7          Am7</div>
+<div class="lyric">Скоро весна, скоро весна,</div>
+<div class="chords">Bm7           Fm/E</div>
+<div class="lyric">Скоро эти ночи беспокойного сна.</div>
+<div class="chords">Am7          Am7</div>
+<div class="lyric">Снова весна, снова любовь,</div>
+<div class="chords">Bm7                Fm/E</div>
+<div class="lyric">Снова в наших жилах заиграет кровь.</div>
+<div class="chords">Am7            Am7</div>
+<div class="lyric">Снова рассвет, снова рассвет,</div>
+<div class="chords">Bm7            Fm/E</div>
+<div class="lyric">И назад уже дороги нет.</div>
+<div class="chords">Am7           Am7</div>
+<div class="lyric">Скоро печаль, скоро печаль,</div>
+<div class="chords">Bm7             Fm/E</div>
+<div class="lyric">Всё уйдет, и нам немного жаль.</div>
+<div class="chords">Cadd9</div>
+<div class="lyric">Знаю ответ, знаю ответ,</div>
+<div class="chords">C</div>
+<div class="lyric">На вопрос - ты есть или нет.</div>
+<div class="chords">Gadd9</div>
+<div class="lyric">Знаю обман, знаю обман,</div>
+<div class="chords">G</div>
+<div class="lyric">Знаю нашей любви океан.</div>
+<div class="chords">Dm7</div>
+<div class="lyric">Ты не одна, ты не одна</div>
+<div class="gap"></div>
+<div class="lyric">Будешь этой ночью без сна,</div>
+<div class="chords">Gadd4</div>
+<div class="lyric">Скоро любовь, скоро весна.</div>
+<div class="chords">G</div>
+<div class="lyric">Aга.</div>
+<div class="sec">[Припев]</div>
+<div class="chords">Fsus2        Cadd9</div>
+<div class="lyric">Люби меня, люби, жарким огнём</div>
+<div class="chords">Gadd9         Dsus2</div>
+<div class="lyric">Ночью и днём сердце сжигая,</div>
+<div class="chords">Fsus2     Cadd9</div>
+<div class="lyric">Люби меня, люби, не улетай,</div>
+<div class="chords">Gadd9     Dsus2</div>
+<div class="lyric">Не исчезай, я умоляю.</div>
+<div class="chords">Fsus2   Cadd9</div>
+<div class="lyric">Люби меня, люби.</div>
+<div class="chords">Gadd9   Dsus2</div>
+<div class="lyric">люби меня, люби.</div>
+<div class="chords">Fsus2   Cadd9</div>
+<div class="lyric">Люби меня, люби.</div>
+<div class="chords">Gadd4   Dsus2/A</div>
+<div class="lyric">люби меня, люби.</div>
+<div class="sec">[Куплет]</div>
+<div class="chords">Am7          Am7</div>
+<div class="lyric">Скоро тепло, скоро тепло,</div>
+<div class="chords">Bm7                Fm/E</div>
+<div class="lyric">Скоро много нам воды натекло.</div>
+<div class="chords">Am7          Am7</div>
+<div class="lyric">Скоро тепло, скоро экстаз,</div>
+<div class="chords">Bm7             Fm/E</div>
+<div class="lyric">И эта музыка доходит до нас.</div>
+<div class="chords">Am7         Am7</div>
+<div class="lyric">Делаю шаг, делаю два,</div>
+<div class="chords">Bm7               Fm/E</div>
+<div class="lyric">Закружилась от любви голова.</div>
+<div class="chords">Am7          Am7</div>
+<div class="lyric">Знаю теперь, знаю теперь</div>
+<div class="chords">Bm7              Fm/E</div>
+<div class="lyric">Как открыть эту тайную дверь.</div>
+<div class="chords">Cadd9</div>
+<div class="lyric">Время идёт, время идёт,</div>
+<div class="chords">C</div>
+<div class="lyric">Нам его уже никто не вернёт.</div>
+<div class="chords">Gadd9</div>
+<div class="lyric">Время летит, время летит,</div>
+<div class="chords">G</div>
+<div class="lyric">Двигаясь с нами, танцуя в пути.</div>
+<div class="chords">Dm7</div>
+<div class="lyric">Снова вопрос, снова ответ,</div>
+<div class="gap"></div>
+<div class="lyric">Снова загорит невидимый свет,</div>
+<div class="chords">Gadd4</div>
+<div class="lyric">С нами любовь, с нами игра.</div>
+<div class="chords">G</div>
+<div class="lyric">Ага.</div>
+<div class="sec">[Припев]</div>
+<div class="chords">Fsus2        Cadd9</div>
+<div class="lyric">Люби меня, люби, жарким огнём</div>
+<div class="chords">Gadd9         Dsus2</div>
+<div class="lyric">Ночью и днём сердце сжигая,</div>
+<div class="chords">Fsus2     Cadd9</div>
+<div class="lyric">Люби меня, люби, не улетай,</div>
+<div class="chords">Gadd9     Dsus2</div>
+<div class="lyric">Не исчезай, я умоляю.</div>
+<div class="chords">Fsus2   Cadd9</div>
+<div class="lyric">Люби меня, люби.</div>
+<div class="chords">Gadd9   Dsus2</div>
+<div class="lyric">люби меня, люби.</div>
+<div class="chords">Fsus2   Cadd9</div>
+<div class="lyric">Люби меня, люби.</div>
+<div class="chords">Gadd4   Dsus2/A</div>
+<div class="lyric">люби меня, люби.</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-80" data-song-id="80" data-base-shift="0" data-shift="0" data-fs="15" data-prev="#s-71" data-next="#s-86">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-71">‹ Отпетые Мошенники — Люби меня, люби</a><a href="#toc">Оглавление</a><span class="navpos">5/13</span><a href="#s-86">Дискотека Авария — Новогодняя ›</a></div>
+
+  <div class="songhead">
+    <h1>МумийТроль — Медведица<select class="keyseld" data-sid="80" data-cur="Em" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m">C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em" selected>Em</option><option value="Fm">Fm</option><option value="F#m">F#m</option><option value="Gm">Gm</option><option value="G#m">G#m</option><option value="Am">Am</option><option value="A#m">A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/2411517" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Verse</span><span class="bars">≈8 такт.</span><span class="chords-i">Em C G B Am</span></div>
+<div class="item"><span class="sname">2. Chorus</span><span class="bars">≈6 такт.</span><span class="chords-i">Em C G B</span></div>
+<div class="item"><span class="sname">3. Verse</span><span class="bars">≈8 такт.</span><span class="chords-i">Em C G B Am</span></div>
+<div class="item"><span class="sname">4. Chorus</span><span class="bars">≈6 такт.</span><span class="chords-i">Em C G B</span></div>
+<div class="item"><span class="sname">5. Chorus</span><span class="bars">≈7 такт.</span><span class="chords-i">Em C G B</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-ch">E C G B. C A B A G F#.</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Verse]</div>
+<div class="chords">Em            C</div>
+<div class="lyric">В слезах парнишка</div>
+<div class="chords">G         B</div>
+<div class="lyric">Ему соврала я немножко</div>
+<div class="chords">Em         C</div>
+<div class="lyric">Сдала подружка</div>
+<div class="chords">G             B</div>
+<div class="lyric">Должно быть ей сейчас так стыдно</div>
+<div class="chords">Em          Am</div>
+<div class="lyric">А мне что делать?</div>
+<div class="chords">G            B</div>
+<div class="lyric">И мне теперь не оправдаться</div>
+<div class="chords">C          Am</div>
+<div class="lyric">Найду другого</div>
+<div class="chords">B</div>
+<div class="lyric">Чтобы не плакал и не обижался</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">Em     C</div>
+<div class="lyric">Мерещится</div>
+<div class="chords">G          B</div>
+<div class="lyric">То ли большая, то ли малая</div>
+<div class="chords">Em    C  G  B</div>
+<div class="lyric">Медведица</div>
+<div class="chords">Em      C</div>
+<div class="lyric">Мерещится</div>
+<div class="chords">G          B</div>
+<div class="lyric">То ли большая, то ли малая</div>
+<div class="chords">Em    C  G  B</div>
+<div class="lyric">Медведица</div>
+<div class="sec">[Verse]</div>
+<div class="chords">Em            C</div>
+<div class="lyric">В слезах парнишка</div>
+<div class="chords">G         B</div>
+<div class="lyric">Ему соврала я немножко</div>
+<div class="chords">Em         C</div>
+<div class="lyric">Сдала подружка</div>
+<div class="chords">G             B</div>
+<div class="lyric">Должно быть ей сейчас так стыдно</div>
+<div class="chords">Em          Am</div>
+<div class="lyric">А мне что делать?</div>
+<div class="chords">G            B</div>
+<div class="lyric">И мне теперь не оправдаться</div>
+<div class="chords">C          Am</div>
+<div class="lyric">Найду другого</div>
+<div class="chords">B</div>
+<div class="lyric">Чтобы не плакал и не обижался</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">Em     C</div>
+<div class="lyric">Мерещится</div>
+<div class="chords">G          B</div>
+<div class="lyric">То ли большая, то ли малая</div>
+<div class="chords">Em    C  G  B</div>
+<div class="lyric">Медведица</div>
+<div class="chords">Em    C</div>
+<div class="lyric">Мерещится</div>
+<div class="chords">G          B</div>
+<div class="lyric">То ли большая, то ли малая</div>
+<div class="chords">Em    C  G  B</div>
+<div class="lyric">Медведица</div>
+<div class="gap"></div>
+<div class="lyric">(Interlude)</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">Em     C</div>
+<div class="lyric">Мерещится</div>
+<div class="chords">G          B</div>
+<div class="lyric">То ли большая, то ли малая</div>
+<div class="chords">Em    C</div>
+<div class="lyric">Медведица</div>
+<div class="chords">G          B</div>
+<div class="lyric">То ли большая, то ли малая</div>
+<div class="chords">Em    C</div>
+<div class="lyric">Мерещится</div>
+<div class="chords">G          B</div>
+<div class="lyric">То ли большая, то ли малая</div>
+<div class="chords">Em    C  G  B</div>
+<div class="lyric">Медведица</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-86" data-song-id="86" data-base-shift="10" data-shift="0" data-fs="15" data-prev="#s-80" data-next="#s-69">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-80">‹ МумийТроль — Медведица</a><a href="#toc">Оглавление</a><span class="navpos">6/13</span><a href="#s-69">Гости из будущего — Беги от меня ›</a></div>
+
+  <div class="songhead">
+    <h1>Дискотека Авария — Новогодняя<select class="keyseld" data-sid="86" data-cur="Gm" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m">C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em">Em</option><option value="Fm">Fm</option><option value="F#m">F#m</option><option value="Gm" selected>Gm</option><option value="G#m">G#m</option><option value="Am">Am</option><option value="A#m">A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/2414053" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Intro <span class="hint">(без слов)</span></span><span class="bars">≈2 такт.</span><span class="chords-i">Gm Cm F A# A7 D</span></div>
+<div class="item"><span class="sname">2. Chorus</span><span class="bars">≈8 такт.</span><span class="chords-i">Gm Cm D</span></div>
+<div class="item"><span class="sname">3. Verse</span><span class="bars">≈8 такт.</span><span class="chords-i">Gm Cm D</span></div>
+<div class="item"><span class="sname">4. Chorus</span><span class="bars">≈24 такт.</span><span class="chords-i">Gm Cm D</span></div>
+<div class="item"><span class="sname">5. Chorus</span><span class="bars">≈32 такт.</span><span class="chords-i">Gm Cm D</span></div>
+<div class="item"><span class="sname">6. Interlude <span class="hint">(без слов)</span></span><span class="bars">≈2 такт.</span><span class="chords-i">Gm Cm F A# A7 D</span></div>
+<div class="item"><span class="sname">7. Chorus</span><span class="bars">≈8 такт.</span><span class="chords-i">Gm Cm D</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  <details class="note"><summary>Комментарий</summary><div class="songnote">1. I -2к Интро
+2. I -2к «С Новым годом!»
+3. II-4к Вступление 
+4. III 2к\I 2r Куплет
+5. II -4к Припев
+6. I - 2к Проигрыш
+7. 1к Пауза (Дед мороз)
+8. III 2к\I 2r Куплент(реп)
+9. II - 4к Припев
+10. 6к(0-4к\I -2к) Куплет (рэп)
+11. хлоп 4к Разгон (нана) 
+12. I - 4к Бридж (нана)</div></details>
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-ch">I - Gm|Cm-F|A#|Am-D|</div>
+<div class="cust-ch">II - Gm|C|D|Gm|Gm|C|D</div>
+<div class="cust-ch">III - Gm|Gm|F|D</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Intro]</div>
+<div class="chords">Gm  Cm F  A# Gm  A7 D</div>
+<div class="chords">Gm  Cm F  A# Gm  A7 D</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">Gm     Cm</div>
+<div class="lyric">Новый Год к нам мчится,</div>
+<div class="chords">D     Gm</div>
+<div class="lyric">Скоро все случится,</div>
+<div class="chords">Gm   Cm</div>
+<div class="lyric">Сбудется что снится,</div>
+<div class="chords">D</div>
+<div class="lyric">Что опять нас обманут, ничего не дадут.</div>
+<div class="chords">Gm         Cm</div>
+<div class="lyric">Ждать уже недолго,</div>
+<div class="chords">D      Gm</div>
+<div class="lyric">Скоро будет елка.</div>
+<div class="chords">Gm      Cm</div>
+<div class="lyric">Только мало толка,</div>
+<div class="chords">D</div>
+<div class="lyric">Если Дед Морозу песню дети не запоют.</div>
+<div class="sec">[Verse]</div>
+<div class="chords">Gm                    Cm</div>
+<div class="lyric">Привет, с новым Годом! Приходит новый Год к нам.</div>
+<div class="chords">D                 Gm</div>
+<div class="lyric">И можно свободно ожидать чего угодно.</div>
+<div class="chords">Gm                   Cm</div>
+<div class="lyric">Только где носит того седого старика,</div>
+<div class="chords">D</div>
+<div class="lyric">Который детям подарки достает из рюкзака.</div>
+<div class="chords">Gm                  Cm</div>
+<div class="lyric">Эй, Дед Мороз, приходи, тебя заждались мы.</div>
+<div class="chords">D                Gm</div>
+<div class="lyric">И песню твою меня заказывать достали.</div>
+<div class="chords">Gm                  Cm</div>
+<div class="lyric">Покажись нам, не нервируй детей,</div>
+<div class="chords">D</div>
+<div class="lyric">Мы крикнем: &quot;Дед Мороз, э-ге-гей!&quot;</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">Gm     Cm</div>
+<div class="lyric">Новый Год к нам мчится,</div>
+<div class="chords">D     Gm</div>
+<div class="lyric">Скоро все случится,</div>
+<div class="chords">Gm   Cm</div>
+<div class="lyric">Сбудется что снится,</div>
+<div class="chords">D</div>
+<div class="lyric">Что опять нас обманут, ничего не дадут.</div>
+<div class="chords">Gm         Cm</div>
+<div class="lyric">Ждать уже недолго,</div>
+<div class="chords">D      Gm</div>
+<div class="lyric">Скоро будет елка.</div>
+<div class="chords">Gm      Cm</div>
+<div class="lyric">Только мало толка,</div>
+<div class="chords">D</div>
+<div class="lyric">Если Дед Морозу песню дети не запоют.</div>
+<div class="chords">Gm</div>
+<div class="lyric">Я Дед Мороз, борода из ваты,</div>
+<div class="chords">Cm</div>
+<div class="lyric">Я уже слегка поддатый.</div>
+<div class="chords">D</div>
+<div class="lyric">Мне сказали меня здесь ждут,</div>
+<div class="chords">D</div>
+<div class="lyric">Значит, будем догоняться тут.</div>
+<div class="chords">Gm</div>
+<div class="lyric">Налейте мне вина побольше,</div>
+<div class="chords">Cm</div>
+<div class="lyric">Мне везти подарки в Польшу</div>
+<div class="chords">D</div>
+<div class="lyric">С мешком в руках</div>
+<div class="chords">D</div>
+<div class="lyric">И в скороходах-казаках.</div>
+<div class="chords">Gm</div>
+<div class="lyric">Танцуем рядом с елкой,</div>
+<div class="chords">Cm</div>
+<div class="lyric">А может быть сосной.</div>
+<div class="chords">D</div>
+<div class="lyric">Простите, только нет сейчас</div>
+<div class="chords">D</div>
+<div class="lyric">Снегурочки со мной.</div>
+<div class="chords">Gm</div>
+<div class="lyric">Мы вместе шли с Камчатки,</div>
+<div class="chords">Cm</div>
+<div class="lyric">Но она ушла на ...</div>
+<div class="chords">D</div>
+<div class="lyric">Значит будем без нее,</div>
+<div class="chords">D</div>
+<div class="lyric">Что же делать, е-мое!</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">Gm     Cm</div>
+<div class="lyric">Новый Год к нам мчится,</div>
+<div class="chords">D     Gm</div>
+<div class="lyric">Скоро все случится,</div>
+<div class="chords">Gm   Cm</div>
+<div class="lyric">Сбудется что снится,</div>
+<div class="chords">D</div>
+<div class="lyric">Что опять нас обманут, ничего не дадут.</div>
+<div class="chords">Gm         Cm</div>
+<div class="lyric">Ждать уже недолго,</div>
+<div class="chords">D      Gm</div>
+<div class="lyric">Скоро будет елка.</div>
+<div class="chords">Gm      Cm</div>
+<div class="lyric">Только мало толка,</div>
+<div class="chords">D</div>
+<div class="lyric">Если Дед Морозу песню дети не запоют.</div>
+<div class="chords">Gm</div>
+<div class="lyric">Как же быть, что же делать,</div>
+<div class="chords">Cm</div>
+<div class="lyric">Будем без Мороза Деда,</div>
+<div class="chords">D</div>
+<div class="lyric">Ведь я может быть умру,</div>
+<div class="chords">Gm</div>
+<div class="lyric">А мне еще в Чили и в Перу,</div>
+<div class="chords">Gm</div>
+<div class="lyric">Мне в Алжир, в иагару,</div>
+<div class="chords">Cm</div>
+<div class="lyric">Мне в Одессу и Самару,</div>
+<div class="chords">D</div>
+<div class="lyric">На Тибет, на Тайвань,</div>
+<div class="chords">Gm</div>
+<div class="lyric">На Кавказ и на Кубань,</div>
+<div class="chords">Gm</div>
+<div class="lyric">В Аргентину, Нидерланды,</div>
+<div class="chords">Cm</div>
+<div class="lyric">Пожалейте мои гланды.</div>
+<div class="chords">D</div>
+<div class="lyric">Граммов около двуста,</div>
+<div class="chords">Gm</div>
+<div class="lyric">Можно даже без тоста.</div>
+<div class="chords">Gm</div>
+<div class="lyric">Чтобы по миру метаться,</div>
+<div class="chords">Cm</div>
+<div class="lyric">Надо потренироваться,</div>
+<div class="chords">D</div>
+<div class="lyric">Тут нальют, там нальют,</div>
+<div class="chords">Gm</div>
+<div class="lyric">Не узнают да убьют.</div>
+<div class="chords">Gm</div>
+<div class="lyric">Вы уже все в форме,</div>
+<div class="chords">Cm</div>
+<div class="lyric">Значит, надо быть и мне,</div>
+<div class="chords">D</div>
+<div class="lyric">Щас шампанского оформим,</div>
+<div class="chords">Gm</div>
+<div class="lyric">Будем с вами наравне.</div>
+<div class="chords">Gm</div>
+<div class="lyric">А когда станет жарко,</div>
+<div class="chords">Cm</div>
+<div class="lyric">Начнем дарить подарки.</div>
+<div class="chords">D</div>
+<div class="lyric">Славный праздник это вот:</div>
+<div class="chords">Gm</div>
+<div class="lyric">Здравствуй елка - Новый Год!</div>
+<div class="sec">[Interlude]</div>
+<div class="chords">Gm Cm F A# Gm A7 D</div>
+<div class="chords">Gm Cm F A# Gm A7 D</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">Gm     Cm</div>
+<div class="lyric">Новый Год к нам мчится,</div>
+<div class="chords">D     Gm</div>
+<div class="lyric">Скоро все случится,</div>
+<div class="chords">Gm   Cm</div>
+<div class="lyric">Сбудется что снится,</div>
+<div class="chords">D</div>
+<div class="lyric">Что опять нас обманут, ничего не дадут.</div>
+<div class="chords">Gm         Cm</div>
+<div class="lyric">Ждать уже недолго,</div>
+<div class="chords">D      Gm</div>
+<div class="lyric">Скоро будет елка.</div>
+<div class="chords">Gm      Cm</div>
+<div class="lyric">Только мало толка,</div>
+<div class="chords">D</div>
+<div class="lyric">Если Дед Морозу песню дети не запоют.</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-69" data-song-id="69" data-base-shift="2" data-shift="0" data-fs="15" data-prev="#s-86" data-next="#s-84">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-86">‹ Дискотека Авария — Новогодняя</a><a href="#toc">Оглавление</a><span class="navpos">7/13</span><a href="#s-84">Глюкоза — Невеста ›</a></div>
+
+  <div class="songhead">
+    <h1>Гости из будущего — Беги от меня<select class="keyseld" data-sid="69" data-cur="C#m" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m" selected>C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em">Em</option><option value="Fm">Fm</option><option value="F#m">F#m</option><option value="Gm">Gm</option><option value="G#m">G#m</option><option value="Am">Am</option><option value="A#m">A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/3709592" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Intro <span class="hint">(без слов)</span></span><span class="bars">≈1 такт.</span><span class="chords-i">C#m E A B</span></div>
+<div class="item"><span class="sname">2. Verse 1</span><span class="bars">≈8 такт.</span><span class="chords-i">C#m E A B</span></div>
+<div class="item"><span class="sname">3. Chorus</span><span class="bars">≈6 такт.</span><span class="chords-i">C#m E A B</span></div>
+<div class="item"><span class="sname">4. Post-Chorus <span class="hint">(без слов)</span></span><span class="bars">≈1 такт.</span><span class="chords-i">C#m E A B</span></div>
+<div class="item"><span class="sname">5. Verse 2</span><span class="bars">≈8 такт.</span><span class="chords-i">C#m E A B</span></div>
+<div class="item"><span class="sname">6. Chorus</span><span class="bars">≈6 такт.</span><span class="chords-i">C#m E A B</span></div>
+<div class="item"><span class="sname">7. Bridge</span><span class="bars">≈8 такт.</span><span class="chords-i">C#m B E/B A F#m G#</span></div>
+<div class="item"><span class="sname">8. Chorus</span><span class="bars">≈6 такт.</span><span class="chords-i">C#m E A B</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-ch">C#m E A B.  ???C#BmEAF#BmG#</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Intro]</div>
+<div class="chords">C#m E A B }x2</div>
+<div class="sec">[Verse 1]</div>
+<div class="lyric">Я люблю тебя...</div>
+<div class="chords">C#m                E</div>
+<div class="lyric">Я больше не люблю тебя</div>
+<div class="chords">A                    B</div>
+<div class="lyric">Твои слёзы мне вслед прокричали</div>
+<div class="chords">C#m                E</div>
+<div class="lyric">От тебя уйти без &quot;прости&quot;, позабыть твой дом и о том,</div>
+<div class="chords">A                    B</div>
+<div class="lyric">Как сердца наши вместе звучали.</div>
+<div class="chords">C#m                E</div>
+<div class="lyric">Ну прочитай мои письма или сожги все мои песни</div>
+<div class="chords">A           B</div>
+<div class="lyric">Я не та, я не та</div>
+<div class="chords">C#m                E</div>
+<div class="lyric">Просто мы опавшие листья, навсегда не вместе и вместе</div>
+<div class="chords">A                    B</div>
+<div class="lyric">А на сердце пустота, а на сердце пустота</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">C#m</div>
+<div class="lyric">Плачь, плачь</div>
+<div class="chords">E</div>
+<div class="lyric">Танцуй, танцуй</div>
+<div class="chords">A             B</div>
+<div class="lyric">Беги от меня, я твои слёзы</div>
+<div class="chords">C#m</div>
+<div class="lyric">Зови не зови,</div>
+<div class="chords">E</div>
+<div class="lyric">целуй не целуй,</div>
+<div class="chords">A             B</div>
+<div class="lyric">Беги от меня пока не поздно</div>
+<div class="sec">[Post-Chorus]</div>
+<div class="chords">C#m E A B</div>
+<div class="sec">[Verse 2]</div>
+<div class="chords">C#m                E</div>
+<div class="lyric">Просто волшебство твоих губ для меня утратило смысл</div>
+<div class="chords">A                B</div>
+<div class="lyric">А мое безумие ты предавала</div>
+<div class="chords">C#m                E</div>
+<div class="lyric">Но была душа моя рада, ничего ей больше не надо</div>
+<div class="chords">A                B</div>
+<div class="lyric">И покой она вновь забывала</div>
+<div class="chords">C#m                E</div>
+<div class="lyric">Знаю, ты меня так искала, я твоей мечтою не стала</div>
+<div class="chords">A         B</div>
+<div class="lyric">Я не та, я не та</div>
+<div class="chords">C#m                E</div>
+<div class="lyric">И дыханье чувствуя рядом обниму тебя своим взглядом</div>
+<div class="chords">A                    B</div>
+<div class="lyric">А на сердце пустота, а на сердце пустота</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">C#m</div>
+<div class="lyric">Плачь, плачь</div>
+<div class="chords">E</div>
+<div class="lyric">Танцуй, танцуй</div>
+<div class="chords">A             B</div>
+<div class="lyric">Беги от меня, я твои слёзы</div>
+<div class="chords">C#m</div>
+<div class="lyric">Зови не зови,</div>
+<div class="chords">E</div>
+<div class="lyric">целуй не целуй,</div>
+<div class="chords">A             B</div>
+<div class="lyric">Беги от меня пока не поздно</div>
+<div class="sec">[Bridge]</div>
+<div class="chords">C#m              B</div>
+<div class="lyric">Кончились наши дни, знаешь</div>
+<div class="chords">E/B             A</div>
+<div class="lyric">Кончились наши сны, знаешь</div>
+<div class="chords">F#m               B</div>
+<div class="lyric">Помотреть вправо надо</div>
+<div class="chords">G#          G#</div>
+<div class="lyric">Но мешает слеза</div>
+<div class="chords">C#m          B</div>
+<div class="lyric">Нервные мои пальцы гладишь</div>
+<div class="chords">E/B        A</div>
+<div class="lyric">Нежные мои губы любишь</div>
+<div class="chords">F#m             B</div>
+<div class="lyric">Глубиной моря манят</div>
+<div class="chords">G#          G#</div>
+<div class="lyric">Губят мои глаза</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">C#m</div>
+<div class="lyric">Плачь, плачь</div>
+<div class="chords">E</div>
+<div class="lyric">Танцуй, танцуй</div>
+<div class="chords">A             B</div>
+<div class="lyric">Беги от меня, я твои слёзы</div>
+<div class="chords">C#m</div>
+<div class="lyric">Зови не зови,</div>
+<div class="chords">E</div>
+<div class="lyric">целуй не целуй,</div>
+<div class="chords">A             B</div>
+<div class="lyric">Беги от меня пока не поздно</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-84" data-song-id="84" data-base-shift="0" data-shift="0" data-fs="15" data-prev="#s-69" data-next="#s-72">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-69">‹ Гости из будущего — Беги от меня</a><a href="#toc">Оглавление</a><span class="navpos">8/13</span><a href="#s-72">The Hatters — Я делаю шаг ›</a></div>
+
+  <div class="songhead">
+    <h1>Глюкоза — Невеста</h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="hint">Структура не определена.</div>
+    </div>
+  </details>
+  <div class="datarow">
+  <details class="note"><summary>Комментарий</summary><div class="songnote">1. В яме без баса и ударных. 
+2. Гитары без квака.
+3. Соло без перегибов.
+4. Тональность A#.
+5. Вместо хэта - по ободу малого - в куплете, всуплении.
+6.На куплете Бочка, мал, мал. (т.е бочка одна)
+7. Партии - на куплете разрядить (разгрузить) ритм гитару.</div></details>
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-ch">тональность A#</div>
+<div class="cust-line">Куплет: Гит. (С) в куплете без рифа, 2 гит (А) п.м. только в сильные доли</div>
+<div class="cust-line">Бас каждый аккорд играть на одной ноте</div>
+<div class="cust-line">Припев:</div>
+<div class="cust-line">гитары - разные партии (А-проходка от А#-c/c#/d/d#</div>
+<div class="cust-line">3 куп - тома Настя Тёма</div>
+<div class="cust-line">на провале разгонять публику</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="lyric">Полночь уже, и почти никого</div>
+<div class="lyric">Я знаю точно придёт, ожидаю его</div>
+<div class="lyric">Конечно, дёргаюсь немного</div>
+<div class="lyric">Может быть, и забыл</div>
+<div class="lyric">Хотя вчера по телефону он секреты открыл</div>
+<div class="lyric">Все секреты по карманам, я гуляю с доберманом. Ам!</div>
+<div class="lyric">Автомобиль подлетел и зовёт</div>
+<div class="lyric">И ты выходишь ко мне, ты похожий на торт</div>
+<div class="lyric">Такой же белый и красивый, никому не отдам</div>
+<div class="lyric">И то, что влипла я по пояс видел и доберман</div>
+<div class="lyric">Я попробую кусочек и дойдём с тобой до точек. Эк-эк-эк!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё</div>
+<div class="lyric">Твоя невеста, честно, честная. Ё!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё твоя</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё</div>
+<div class="lyric">Твоя невеста, честно, честная. Ё!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё твоя. Я!</div>
+<div class="lyric">Чёрный салон, кожа и крокодил</div>
+<div class="lyric">И сразу ты на педаль до конца надавил</div>
+<div class="lyric">На заднем разные журналы и ГАИ без проблем</div>
+<div class="lyric">Не знаю, как тебя поймала, мой любимый спортсмен</div>
+<div class="lyric">На серебряной машине мы в кино на Тарантино. Оу!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё</div>
+<div class="lyric">Твоя невеста, честно, честная. Ё!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё, твоя</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё</div>
+<div class="lyric">Твоя невеста, честно, честная. Ё!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё твоя. Я!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё</div>
+<div class="lyric">Твоя невеста, честно, честная. Ё!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё твоя</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё</div>
+<div class="lyric">Твоя невеста, честно, честная</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё твоя. Я!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё</div>
+<div class="lyric">Твоя невеста, честно, честная. Ё!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё твоя</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё</div>
+<div class="lyric">Твоя невеста, честно, честно, честная. Ё!</div>
+<div class="lyric">Я буду вместо, вместо, вместо неё твоя. Я!</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-72" data-song-id="72" data-base-shift="11" data-shift="0" data-fs="15" data-prev="#s-84" data-next="#s-85">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-84">‹ Глюкоза — Невеста</a><a href="#toc">Оглавление</a><span class="navpos">9/13</span><a href="#s-85">Aqua — Barbie girl ›</a></div>
+
+  <div class="songhead">
+    <h1>The Hatters — Я делаю шаг<select class="keyseld" data-sid="72" data-cur="E" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="C">C</option><option value="C#">C#</option><option value="D">D</option><option value="D#">D#</option><option value="E" selected>E</option><option value="F">F</option><option value="F#">F#</option><option value="G">G</option><option value="G#">G#</option><option value="A">A</option><option value="A#">A#</option><option value="B">B</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/3612668" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Intro <span class="hint">(без слов)</span></span><span class="bars">≈2 такт.</span><span class="chords-i">E C#m G#m</span></div>
+<div class="item"><span class="sname">2. Chorus</span><span class="bars">≈4 такт.</span><span class="chords-i">E C#m G#m</span></div>
+<div class="item"><span class="sname">3. Verse 1</span><span class="bars">≈8 такт.</span><span class="chords-i">E C#m G#m</span></div>
+<div class="item"><span class="sname">4. Chorus</span><span class="bars">≈4 такт.</span><span class="chords-i">E C#m G#m</span></div>
+<div class="item"><span class="sname">5. Interlude <span class="hint">(без слов)</span></span><span class="bars">≈4 такт.</span><span class="chords-i">E C#m G#m</span></div>
+<div class="item"><span class="sname">6. Verse 2</span><span class="bars">≈4 такт.</span><span class="chords-i">E C#m G#m</span></div>
+<div class="item"><span class="sname">7. Pre-Chorus</span><span class="bars">≈7 такт.</span><span class="chords-i">E C#m G#m</span></div>
+<div class="item"><span class="sname">8. Interlude <span class="hint">(без слов)</span></span><span class="bars">≈2 такт.</span><span class="chords-i">E C#m G#m</span></div>
+<div class="item"><span class="sname">9. Chorus</span><span class="bars">≈8 такт.</span><span class="chords-i">E C#m G#m</span></div>
+<div class="item"><span class="sname">10. Outro <span class="hint">(без слов)</span></span><span class="bars">≈2 такт.</span><span class="chords-i">E C#m G#m</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  <details class="note"><summary>Комментарий</summary><div class="songnote">1. БАС: нет бочки - не играть (не только здесь)
+2. Гитара: на рэпе -проводить аккорды, когда разгон - чёс</div></details>
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-ch">E C# G#</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Intro]</div>
+<div class="chords">E C#m G#m</div>
+<div class="chords">E C#m G#m</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">E             C#m</div>
+<div class="lyric">Я делаю шаг, делаю второй</div>
+<div class="chords">G#m</div>
+<div class="lyric">Дорога под ногами, небо над головой</div>
+<div class="chords">E                         C#m</div>
+<div class="lyric">Двигаюсь уверенно, как стрелки на часах</div>
+<div class="chords">G#m</div>
+<div class="lyric">Откуда — не скажу, а куда — не знаю сам</div>
+<div class="sec">[Verse 1]</div>
+<div class="chords">E                     C#m</div>
+<div class="lyric">Я выкинул обратный билет, все мосты сжёг</div>
+<div class="chords">G#m</div>
+<div class="lyric">Времени на отдых нет, мне не нужен пит-стоп</div>
+<div class="chords">E                       C#m</div>
+<div class="lyric">Чтоб найти иголку, сначала нужно найти стог</div>
+<div class="chords">G#m</div>
+<div class="lyric">Меня легко сбить с толку, но трудно сбить с ног</div>
+<div class="chords">E                  C#m</div>
+<div class="lyric">Не жди! Я буду на рассвете</div>
+<div class="chords">G#m</div>
+<div class="lyric">Пусть волосы мне развевает не попутный ветер</div>
+<div class="chords">E                     C#m</div>
+<div class="lyric">В этом сером городе я бодр, свеж и светел</div>
+<div class="chords">G#m</div>
+<div class="lyric">Вижу цель, вижу преграды — а как их не заметить?!</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">E             C#m</div>
+<div class="lyric">Я делаю шаг, делаю второй</div>
+<div class="chords">G#m</div>
+<div class="lyric">Дорога под ногами, небо над головой</div>
+<div class="chords">E                         C#m</div>
+<div class="lyric">Двигаюсь уверенно, как стрелки на часах</div>
+<div class="chords">G#m</div>
+<div class="lyric">Откуда — не скажу, а куда — не знаю сам</div>
+<div class="sec">[Interlude]</div>
+<div class="chords">E C#m G#m</div>
+<div class="chords">E C#m G#m</div>
+<div class="chords">E C#m G#m</div>
+<div class="chords">E C#m G#m</div>
+<div class="sec">[Verse 2]</div>
+<div class="chords">E C#m G#m</div>
+<div class="lyric">Сумбурные толпы людей</div>
+<div class="chords">E C#m             G#m</div>
+<div class="lyric">Столько пар ног, столько путей</div>
+<div class="chords">E C#m               G#m</div>
+<div class="lyric">Бесцельно блуждающих в этой плоскости дней</div>
+<div class="chords">E C#m           G#m</div>
+<div class="lyric">Я точно такой же, но немного живей</div>
+<div class="sec">[Pre-Chorus]</div>
+<div class="chords">E              C#m            G#m</div>
+<div class="lyric">(Ведь я делаю шаг, делаю второй)</div>
+<div class="chords">E</div>
+<div class="lyric">(Дорога под ногами, небо над головой)</div>
+<div class="chords">C#m                        G#m</div>
+<div class="lyric">(Я двигаюсь уверенно, как стрелки на часах)</div>
+<div class="chords">E</div>
+<div class="lyric">(Откуда — не скажу, а куда — не знаю сам)</div>
+<div class="chords">C#m            G#m</div>
+<div class="lyric">Ведь я делаю шаг, делаю второй</div>
+<div class="chords">E</div>
+<div class="lyric">(Дорога под ногами, небо над головой)</div>
+<div class="chords">C#m                        G#m  N.C.</div>
+<div class="lyric">Я двигаюсь уверенно, как стрелки на часах</div>
+<div class="sec">[Interlude]</div>
+<div class="chords">E C#m G#m</div>
+<div class="chords">E C#m G#m</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">E             C#m</div>
+<div class="lyric">Я делаю шаг, делаю второй</div>
+<div class="chords">G#m</div>
+<div class="lyric">Дорога под ногами, небо над головой</div>
+<div class="chords">E                         C#m</div>
+<div class="lyric">Двигаюсь уверенно, как стрелки на часах</div>
+<div class="chords">G#m</div>
+<div class="lyric">Откуда — не скажу, а куда — не знаю сам</div>
+<div class="chords">E             C#m</div>
+<div class="lyric">Я делаю шаг, делаю второй</div>
+<div class="chords">G#m</div>
+<div class="lyric">Дорога под ногами, небо над головой</div>
+<div class="chords">E                         C#m</div>
+<div class="lyric">Двигаюсь уверенно, как стрелки на часах</div>
+<div class="chords">G#m</div>
+<div class="lyric">Откуда — не скажу, а куда — не знаю сам</div>
+<div class="sec">[Outro]</div>
+<div class="chords">E C#m G#m</div>
+<div class="chords">E C#m G#m</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-85" data-song-id="85" data-base-shift="0" data-shift="0" data-fs="15" data-prev="#s-72" data-next="#s-88">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-72">‹ The Hatters — Я делаю шаг</a><a href="#toc">Оглавление</a><span class="navpos">10/13</span><a href="#s-88">Ace of Base — All That She Wants ›</a></div>
+
+  <div class="songhead">
+    <h1>Aqua — Barbie girl<select class="keyseld" data-sid="85" data-cur="C#m" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m" selected>C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em">Em</option><option value="Fm">Fm</option><option value="F#m">F#m</option><option value="Gm">Gm</option><option value="G#m">G#m</option><option value="Am">Am</option><option value="A#m">A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/aqua/barbie-girl-chords-1682339" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Начало</span><span class="bars">≈31 такт.</span><span class="chords-i">C#m A B E B7sus4 B7 C#m7 F#m Bsus4 G#m7</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  <details class="note"><summary>Комментарий</summary><div class="songnote">1 - Переклич. - прямая бочка + бас
+2 - Припев пр. бочка+бас+1 гит.(плавно проводить)
+0,25 -ДОп такт (пауза
+2 - Куплет - барабанный бит, бас, 1 гит п.м.
+1 - Прехорус 
+2 - Припев
+2 - Бридж
+0,25 ДОп. такт.
+2 - Куплет
+2 - Прехорус
+4 - Припув
+2 - Бридж
+---- Аутро - перекличка</div></details>
+  <details class="cust"><summary>Свои аккорды</summary><div class="custom"><div class="sheet"><div class="cust-ch">Вступ:C#m-F#m/B-E-// C#m/F#m/Bsus2/B</div>
+<div class="cust-ch">Прип:C#m-F#m/B-E-// C#m/F#m/Bsus2/B (2)</div>
+<div class="cust-line">Купл:C#m/F#m/B/C#m (2) C#m-F#m/B-E-// C#m/F#m/Bsus2/B (1)</div>
+<div class="cust-ch">Бридж: A B/ Gm# Cm# (4)</div></div></div></details>
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="chords">C#m A B         E        C#m                      A            B7sus4    B7</div>
+<div class="lyric">&quot;Hi Barbie,  Hi Ken! Do you wanna go for a ride? Sure Ken!     Jump In&quot;</div>
+<div class="chords">C#m7          F#m   B            E   C#m7        F#m   Bsus4     B</div>
+<div class="lyric">I&#x27;m a Barbie girl, in a Barbie world, life is plastic, it&#x27;s fantastic</div>
+<div class="chords">C#m7              F#m      B           E   C#m7   F#m     Bsus4         B</div>
+<div class="lyric">You can brush my hair, undress me anywhere, imagination, life is you creation</div>
+<div class="gap"></div>
+<div class="lyric">&quot;Come on Barbie, let&#x27;s go party&quot;</div>
+<div class="chords">C#m7          F#m   B            E   C#m7        F#m   Bsus4     B</div>
+<div class="lyric">I&#x27;m a Barbie girl, in a Barbie world, life is plastic, it&#x27;s fantastic</div>
+<div class="chords">C#m7              F#m      B           E   C#m7   F#m     Bsus4         B      C#m7</div>
+<div class="lyric">You can brush my hair, undress me anywhere, imagination, life is you creation</div>
+<div class="chords">C#m7                  F#m                    B                          C#m7</div>
+<div class="lyric">I&#x27;m a blond bimbo-girl in a fantasy world, dress me up make it tight, I&#x27;m your dolly</div>
+<div class="chords">C#m7                            F#m                    B                         C#m7</div>
+<div class="lyric">You&#x27;re my doll, rock and roll, feel the glamour in pink,kiss me here, touch me there,hanky-panky</div>
+<div class="chords">C#m7 F#m         B  E       C#m7    F#m       B</div>
+<div class="lyric">You can touch,  you can play, if you say, I&#x27;m always yours</div>
+<div class="rep">· · ·</div>
+<div class="chords">C#m7          F#m   B            E   C#m7        F#m   Bsus4     B</div>
+<div class="lyric">I&#x27;m a Barbie girl, in a Barbie world, life is plastic, it&#x27;s fantastic</div>
+<div class="chords">C#m7              F#m      B           E   C#m7   F#m     Bsus4         B</div>
+<div class="lyric">You can brush my hair, undress me anywhere, imagination, life is you creation</div>
+<div class="rep">· · ·</div>
+<div class="chords">A               B              G#m7   C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party, ah, ah, ah, yeah</div>
+<div class="chords">A               B              G#m7           C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party,    oooh oh oooh,    oooh oh oooh</div>
+<div class="chords">A               B              G#m7   C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party, ah, ah, ah, yeah</div>
+<div class="chords">A               B              G#m7           C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party,    oooh oh oooh,    oooh oh oooh</div>
+<div class="chords">C#m7                      F#m                      B                     C#m7</div>
+<div class="lyric">Make me walk, make me talk, do whatever you please, I can act like a star, I can beg on my knees</div>
+<div class="chords">C#m7                     F#m                   B                          C#m7</div>
+<div class="lyric">Come jump in, Bimbo Friend, let us do it again, hit the town, fool around, let&#x27;s go party</div>
+<div class="chords">C#m7 F#m         B  E       C#m7    F#m       B</div>
+<div class="lyric">You can touch,  you can play, if you say, I&#x27;m always yours</div>
+<div class="chords">C#m7 F#m         B  E       C#m7    F#m       B</div>
+<div class="lyric">You can touch,  you can play, if you say, I&#x27;m always yours</div>
+<div class="rep">· · ·</div>
+<div class="chords">A               B              G#m7   C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party, ah, ah, ah, yeah</div>
+<div class="chords">A               B              G#m7           C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party,    oooh oh oooh,    oooh oh oooh</div>
+<div class="chords">A               B              G#m7   C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party, ah, ah, ah, yeah</div>
+<div class="chords">A               B              G#m7           C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party,    oooh oh oooh,    oooh oh oooh</div>
+<div class="chords">C#m7          F#m   B            E   C#m7        F#m   Bsus4     B</div>
+<div class="lyric">I&#x27;m a Barbie girl, in a Barbie world, life is plastic, it&#x27;s fantastic</div>
+<div class="chords">C#m7              F#m      B           E   C#m7   F#m     Bsus4         B</div>
+<div class="lyric">You can brush my hair, undress me anywhere, imagination, life is you creation</div>
+<div class="rep">· · ·</div>
+<div class="chords">C#m7          F#m   B            E   C#m7        F#m   Bsus4     B</div>
+<div class="lyric">I&#x27;m a Barbie girl, in a Barbie world, life is plastic, it&#x27;s fantastic</div>
+<div class="chords">C#m7              F#m      B           E   C#m7   F#m     Bsus4         B</div>
+<div class="lyric">You can brush my hair, undress me anywhere, imagination, life is you creation</div>
+<div class="chords">A               B              G#m7   C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party, ah, ah, ah, yeah</div>
+<div class="chords">A               B              G#m7           C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party,    oooh oh oooh,    oooh oh oooh</div>
+<div class="chords">A               B              G#m7   C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party, ah, ah, ah, yeah</div>
+<div class="chords">A               B              G#m7           C#m7</div>
+<div class="lyric">Come on Barbie, let&#x27;s go party,    oooh oh oooh,    oooh oh oooh</div>
+<div class="chords">A          B             G#m7 C#m7         A                     B    G#m7    C#m7</div>
+<div class="lyric">&quot;Oh, I&#x27;m having so much fun!  Well Barbie, we&#x27;re just getting started, Oh, I love you Ken!</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-88" data-song-id="88" data-base-shift="9" data-shift="0" data-fs="15" data-prev="#s-85" data-next="#s-91">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-85">‹ Aqua — Barbie girl</a><a href="#toc">Оглавление</a><span class="navpos">11/13</span><a href="#s-91">The Cardigans — My Favourite Game ›</a></div>
+
+  <div class="songhead">
+    <h1>Ace of Base — All That She Wants<select class="keyseld" data-sid="88" data-cur="F#m" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m">C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em">Em</option><option value="Fm">Fm</option><option value="F#m" selected>F#m</option><option value="Gm">Gm</option><option value="G#m">G#m</option><option value="Am">Am</option><option value="A#m">A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/ace-of-base/all-that-she-wants-chords-1714356" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Intro</span><span class="bars">≈5 такт.</span><span class="chords-i">F#m E6 Bm C#m F#m/C F#m/E</span></div>
+<div class="item"><span class="sname">2. Verse 1</span><span class="bars">≈7 такт.</span><span class="chords-i">E B F# C# C#7 F#7 Bm</span></div>
+<div class="item"><span class="sname">3. Chorus</span><span class="bars">≈6 такт.</span><span class="chords-i">F#m F#m/C F#m/E E6 Bm C#m</span></div>
+<div class="item"><span class="sname">4. Break</span><span class="bars">≈4 такт.</span><span class="chords-i">F#m F#m/C F#m/E E6 Bm C#m</span></div>
+<div class="item"><span class="sname">5. Verse 2</span><span class="bars">≈5 такт.</span><span class="chords-i">E Bm F#m C# C#7 Bm7 C#m</span></div>
+<div class="item"><span class="sname">6. Chorus</span><span class="bars">≈7 такт.</span><span class="chords-i">F#m F#m/C F#m/E E6 Bm C#m</span></div>
+<div class="item"><span class="sname">7. Chorus</span><span class="bars">≈6 такт.</span><span class="chords-i">F#m F#m/C F#m/E E6 Bm C#m</span></div>
+<div class="item"><span class="sname">8. Break</span><span class="bars">≈6 такт.</span><span class="chords-i">F#m F#m/C F#m/E E6 Bm C#m</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  
+  
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Intro]</div>
+<div class="chords">(F#m)         (E6)  (Bm)   (F#m)         (C#m)</div>
+<div class="lyric">| /  /  /  / | /  /  /  / | /  /  /  / | /  /  /  / |</div>
+<div class="chords">F#m       F#m/C  F#m/E  F#m     E6      Bm</div>
+<div class="lyric">She leads a     lonely life,</div>
+<div class="chords">F#m       F#m/C  F#m/E  F#m     C#m      Bm</div>
+<div class="lyric">Mmm, she leads a     lonely life</div>
+<div class="chords">F#m F#m/C F#m/E F#m       E6      Bm</div>
+<div class="lyric">|  /    /___/   /   / |  /   /   /   /  |</div>
+<div class="chords">F#m F#m/C F#m/E F#m       C#m      Bm</div>
+<div class="lyric">|  /    /___/   /   / |  /   /   /   /  |</div>
+<div class="sec">[Verse 1]</div>
+<div class="lyric">N.C.     A</div>
+<div class="lyric">When she woke up late, in the morning light,</div>
+<div class="chords">E                 B</div>
+<div class="lyric">And the day had just be - gun,</div>
+<div class="chords">F#</div>
+<div class="lyric">She opened up her eyes, then Gosh!...</div>
+<div class="chords">C#              C#7</div>
+<div class="lyric">...Oh, what a morning!</div>
+<div class="chords">F#                    F#7</div>
+<div class="lyric">It&#x27;s not a day for work...</div>
+<div class="chords">B                Bm</div>
+<div class="lyric">...it&#x27;s a day for catching tan,</div>
+<div class="chords">F#           C#</div>
+<div class="lyric">Just lying on the beach,</div>
+<div class="chords">B</div>
+<div class="lyric">And having fun, she&#x27;s going to get you!</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">F#m  F#m/C F#m/E F#m               E6</div>
+<div class="lyric">All that she  wants is another baby,</div>
+<div class="chords">Bm</div>
+<div class="lyric">She&#x27;s gone tomorrow,</div>
+<div class="chords">F#m  F#m/C F#m/E F#m               C#m          Bm</div>
+<div class="lyric">But all that she  wants is another baby, yeh - eah!</div>
+<div class="chords">F#m  F#m/C F#m/E F#m               E6</div>
+<div class="lyric">All that she  wants is another baby,</div>
+<div class="chords">Bm</div>
+<div class="lyric">She&#x27;s gone tomorrow,</div>
+<div class="chords">F#m  F#m/C F#m/E F#m               C#m          Bm</div>
+<div class="lyric">But all that she  wants is another baby, yeh - eah!</div>
+<div class="sec">[Break]</div>
+<div class="chords">F#m F#m/C F#m/E F#m      E6      Bm</div>
+<div class="lyric">|  /   /___/   /   / |  /   /   /   /  |</div>
+<div class="chords">F#m F#m/C F#m/E F#m       C#m      Bm</div>
+<div class="lyric">|  /    /___/   /   / |  /   /   /   /  |</div>
+<div class="chords">F#m   F#m/C F#m/E F#m    E6      Bm</div>
+<div class="lyric">(All that she wants!)           |  /   /   /   /  |</div>
+<div class="chords">F#m  F#m/C F#m/E F#m      C#m  Bm</div>
+<div class="lyric">|  /   /___/    /  / |          All that she wants!</div>
+<div class="sec">[Verse 2]</div>
+<div class="lyric">N.C.            Am</div>
+<div class="lyric">So...if...you...are in sight, and the day is right,</div>
+<div class="chords">E                  Bm</div>
+<div class="lyric">She&#x27;s a hunter, you&#x27;re the fox,</div>
+<div class="chords">F#m</div>
+<div class="lyric">The gentle voice that talks to you,</div>
+<div class="chords">C#                    C#7                      F#m</div>
+<div class="lyric">...Won&#x27;t talk for - ever, it is a night for passion,</div>
+<div class="chords">Bm                   Bm7</div>
+<div class="lyric">But the morning means good - bye,</div>
+<div class="chords">F#m              C#m              Bm</div>
+<div class="lyric">Be - ware of what is flashing in her eyes,</div>
+<div class="gap"></div>
+<div class="lyric">N.C.</div>
+<div class="lyric">She&#x27;s going to get you!</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">F#m  F#m/C F#m/E F#m               E6</div>
+<div class="lyric">All that she  wants is another baby,</div>
+<div class="chords">Bm</div>
+<div class="lyric">She&#x27;s gone tomorrow,</div>
+<div class="chords">F#m  F#m/C F#m/E F#m               C#m         Bm</div>
+<div class="lyric">But all that she  wants is another baby, yeh- eah!</div>
+<div class="chords">F#m  F#m/C F#m/E F#m               E6</div>
+<div class="lyric">All that she  wants is another baby,</div>
+<div class="chords">Bm</div>
+<div class="lyric">She&#x27;s gone tomorrow,</div>
+<div class="chords">F#m  F#m/C F#m/E F#m              C#m         Bm</div>
+<div class="lyric">But all that she wants is another baby, yeh- eah!</div>
+<div class="lyric">[Break - Repeat twice]</div>
+<div class="chords">F#m</div>
+<div class="lyric">Ah, ah-ah!</div>
+<div class="lyric">|------------0----3-4--|-----------0----3-4--|</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">F#m  F#m/C F#m/E F#m               E6</div>
+<div class="lyric">All that she  wants is another baby,</div>
+<div class="chords">Bm</div>
+<div class="lyric">She&#x27;s gone tomorrow,</div>
+<div class="chords">F#m  F#m/C F#m/E F#m              C#m         Bm</div>
+<div class="lyric">But all that she wants is another baby, yeh- eh!</div>
+<div class="chords">F#m  F#m/C F#m/E F#m               E6</div>
+<div class="lyric">All that she  wants is another baby,</div>
+<div class="chords">Bm</div>
+<div class="lyric">She&#x27;s gone tomorrow,</div>
+<div class="chords">F#m  F#m/C F#m/E F#m              C#m         Bm</div>
+<div class="lyric">But all that she wants is another baby, yeh- eh!</div>
+<div class="sec">[Break]</div>
+<div class="chords">F#m F#m/C F#m/E F#m     E6    Bm</div>
+<div class="lyric">|  /   /___/    /  / | /  /  /  / |</div>
+<div class="chords">F#m F#m/C F#m/E F#m     C#m    Bm</div>
+<div class="lyric">|  /   /___/    /  / | /  /  /  / |</div>
+<div class="chords">F#m  F#m/C F#m/E F#m       E6    Bm</div>
+<div class="lyric">All that she  wants! | /  /  /  / |</div>
+<div class="chords">F#m  F#m/C F#m/E F#m        C#m    Bm</div>
+<div class="lyric">All that she  wants! |  /  /  /  / |</div>
+<div class="lyric">[Coda]</div>
+<div class="chords">F#m</div>
+<div class="chords">F#m</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-91" data-song-id="91" data-base-shift="11" data-shift="0" data-fs="15" data-prev="#s-88" data-next="#s-94">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-88">‹ Ace of Base — All That She Wants</a><a href="#toc">Оглавление</a><span class="navpos">12/13</span><a href="#s-94">The Offspring — The Kids Aren&#x27;t Alright ›</a></div>
+
+  <div class="songhead">
+    <h1>The Cardigans — My Favourite Game<select class="keyseld" data-sid="91" data-cur="A#m" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m">C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em">Em</option><option value="Fm">Fm</option><option value="F#m">F#m</option><option value="Gm">Gm</option><option value="G#m">G#m</option><option value="Am">Am</option><option value="A#m" selected>A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/the-cardigans/my-favourite-game-chords-677867" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Intro <span class="hint">(без слов)</span></span><span class="bars">≈1 такт.</span><span class="chords-i">A#m G# D# F#</span></div>
+<div class="item"><span class="sname">2. Verse 1</span><span class="bars">≈5 такт.</span><span class="chords-i">A#m G# D# F#</span></div>
+<div class="item"><span class="sname">3. Verse 2</span><span class="bars">≈4 такт.</span><span class="chords-i">A#m G# D# F#</span></div>
+<div class="item"><span class="sname">4. Chorus 1</span><span class="bars">≈5 такт.</span><span class="chords-i">A#m F# G# F5 D# F</span></div>
+<div class="item"><span class="sname">5. Verse 3</span><span class="bars">≈5 такт.</span><span class="chords-i">A#m G# D# F#</span></div>
+<div class="item"><span class="sname">6. Verse 4</span><span class="bars">≈4 такт.</span><span class="chords-i">A#m G# D# F#</span></div>
+<div class="item"><span class="sname">7. Chorus 2</span><span class="bars">≈11 такт.</span><span class="chords-i">A#m F# G# F5 D# F</span></div>
+<div class="item"><span class="sname">8. Outro <span class="hint">(без слов)</span></span><span class="bars">≈2 такт.</span><span class="chords-i">A#m G# D# F#</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  
+  
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Intro]</div>
+<div class="chords">A#m  G#  D#  F# G#</div>
+<div class="sec">[Verse 1]</div>
+<div class="chords">A#m                       G#</div>
+<div class="lyric">I don&#x27;t know what you&#x27;re looking for</div>
+<div class="chords">D#                          F#          G#</div>
+<div class="lyric">you haven&#x27;t found it baby, that&#x27;s for sure</div>
+<div class="chords">A#m                           G#</div>
+<div class="lyric">You rip me up and spread me all around</div>
+<div class="chords">D#                  F#        G#</div>
+<div class="lyric">in the dust of the deed of time.</div>
+<div class="gap"></div>
+<div class="chords">A#m  G#  D#  F# G#</div>
+<div class="sec">[Verse 2]</div>
+<div class="chords">A#m                         G#</div>
+<div class="lyric">And this is not a case of lust, you see</div>
+<div class="chords">D#                    F#             G#</div>
+<div class="lyric">it&#x27;s not a matter of you versus me</div>
+<div class="chords">A#m                            G#</div>
+<div class="lyric">It&#x27;s fine the way you want me on your own</div>
+<div class="chords">D#                   F#           G#</div>
+<div class="lyric">but in the end it&#x27;s always me alone.</div>
+<div class="sec">[Chorus 1]</div>
+<div class="chords">A#m        F#        G#    F5  G#</div>
+<div class="lyric">And I&#x27;m losing my favourite game</div>
+<div class="chords">A#m         F#      G#   F5  G#</div>
+<div class="lyric">you&#x27;re losing your mind again</div>
+<div class="chords">A#m        F#</div>
+<div class="lyric">I&#x27;m losing my baby</div>
+<div class="chords">D#          G#         F</div>
+<div class="lyric">losing my favourite game.</div>
+<div class="gap"></div>
+<div class="chords">A#m  G#  D#  F# G#</div>
+<div class="sec">[Verse 3]</div>
+<div class="chords">A#m                         G#</div>
+<div class="lyric">I only know what I&#x27;ve been working for</div>
+<div class="chords">D#                       F#       G#</div>
+<div class="lyric">another you so I could love you more</div>
+<div class="chords">A#m                             G#</div>
+<div class="lyric">I really thought that I could take you there</div>
+<div class="chords">D#                     F#              G#</div>
+<div class="lyric">but my experiment is not getting us anywhere.</div>
+<div class="gap"></div>
+<div class="chords">A#m  G#  D#  F# G#</div>
+<div class="sec">[Verse 4]</div>
+<div class="chords">A#m                      G#</div>
+<div class="lyric">I had a vision I could turn you right</div>
+<div class="chords">D#                       F#      G#</div>
+<div class="lyric">a stupid mission and a lethal fight</div>
+<div class="chords">A#m                            G#</div>
+<div class="lyric">I should have seen it when my hope was new</div>
+<div class="chords">D#                        F#       G#</div>
+<div class="lyric">my heart is black and my body is blue.</div>
+<div class="sec">[Chorus 2]</div>
+<div class="chords">A#m         F#         G#   F5  G#</div>
+<div class="lyric">And I&#x27;m losing my favourite game</div>
+<div class="chords">A#m         F#     G#    F5  G#</div>
+<div class="lyric">you&#x27;re losing your mind again</div>
+<div class="chords">A#m        F#         G#   F5  G#</div>
+<div class="lyric">I&#x27;m losing my favourite game</div>
+<div class="chords">A#m           F#    G#    F5  G#</div>
+<div class="lyric">You&#x27;re losing your mind again</div>
+<div class="chords">A#m        F#     D#         G#         F</div>
+<div class="lyric">I&#x27;m losing my baby, losing my favourite game.</div>
+<div class="gap"></div>
+<div class="chords">A#m  G#  D#  F# G#</div>
+<div class="chords">A#m       F#         G#    F5  G#</div>
+<div class="lyric">I&#x27;m losing my favourite game</div>
+<div class="chords">A#m          F#      G#   F5  G#</div>
+<div class="lyric">You&#x27;re losing your mind again</div>
+<div class="chords">A#m               F#         G#   F5  G#</div>
+<div class="lyric">I&#x27;ve tried but you&#x27;re still the same</div>
+<div class="chords">A#m        F#</div>
+<div class="lyric">I&#x27;m losing my baby</div>
+<div class="chords">D#       G#              F</div>
+<div class="lyric">You&#x27;re losing a saviour and a saint.</div>
+<div class="sec">[Outro]</div>
+<div class="chords">A#m  G#  D#  F# G#</div>
+<div class="chords">D#  F# G#  D#  F# G#</div>
+  </div>
+
+</div>
+<div class="page songpage" id="s-94" data-song-id="94" data-base-shift="0" data-shift="0" data-fs="15" data-prev="#s-91" data-next="#toc">
+
+  <div class="controls">
+    <span class="hideable">
+    <button onclick="setFontSize(this,-1)">A−</button>
+    <button onclick="setFontSize(this,1)">A+</button>
+    <span class="sep"></span>
+    <button onclick="transpose(this,-1)">♭ −1</button>
+    <button onclick="transpose(this,1)">♯ +1</button>
+    <button onclick="transpose(this,0)">Сброс</button>
+    <span class="shiftLabel" style="color:var(--muted);margin-left:8px"></span>
+    <span class="sep"></span>
+    <button class="themebtn" onclick="toggleTheme(this)">☀️ День</button>
+    </span>
+    <span class="sep"></span>
+    <button class="chordbtn scrollbtn" onclick="toggleScroll(this)">▶ Автопрокрутка</button>
+    <select class="scrollspeed" onchange="setScrollSpeed(this)" title="Скорость автопрокрутки">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+      <option value="2">2×</option>
+    </select>
+  </div>
+  <div class="topnav"><a href="#s-91">‹ The Cardigans — My Favourite Game</a><a href="#toc">Оглавление</a><span class="navpos">13/13</span></div>
+
+  <div class="songhead">
+    <h1>The Offspring — The Kids Aren&#x27;t Alright<select class="keyseld" data-sid="94" data-cur="Am" title="Тональность — сохраняется, аккорды транспонируются" onchange="setSongKey(this)"><option value="Cm">Cm</option><option value="C#m">C#m</option><option value="Dm">Dm</option><option value="D#m">D#m</option><option value="Em">Em</option><option value="Fm">Fm</option><option value="F#m">F#m</option><option value="Gm">Gm</option><option value="G#m">G#m</option><option value="Am" selected>Am</option><option value="A#m">A#m</option><option value="Bm">Bm</option></select><a class="sub uglink" href="https://tabs.ultimate-guitar.com/tab/the-offspring/the-kids-arent-alright-chords-844306" target="_blank">Ultimate Guitar →</a></h1>
+    
+  </div>
+  <details class="seclist">
+    <summary style="cursor:pointer;font-weight:700;color:var(--sec)">Структура ▾</summary>
+    <div style="margin-top:6px">
+    <div class="item"><span class="sname">1. Verse</span><span class="bars">≈6 такт.</span><span class="chords-i">Am F C G</span></div>
+<div class="item"><span class="sname">2. Chorus</span><span class="bars">≈6 такт.</span><span class="chords-i">Am F C G</span></div>
+<div class="item"><span class="sname">3. Verse</span><span class="bars">≈6 такт.</span><span class="chords-i">Am F C G</span></div>
+<div class="item"><span class="sname">4. Chorus</span><span class="bars">≈12 такт.</span><span class="chords-i">Am F C G</span></div>
+    </div>
+  </details>
+  <div class="datarow">
+  
+  
+  <span class="dtools">
+  <button class="chordbtn" onclick="toggleChords(this)">Скрыть аккорды</button>
+  </span>
+  </div>
+  <div class="sheet">
+<div class="sec">[Verse]</div>
+<div class="chords">Am                                                 F</div>
+<div class="lyric">When we were young the future was so bright (Woah-oh!)</div>
+<div class="chords">C</div>
+<div class="lyric">The old neighborhood was so alive (Woah-oh!)</div>
+<div class="chords">G</div>
+<div class="lyric">And every kid on the whole damn street (Woah-oh!)</div>
+<div class="gap"></div>
+<div class="lyric">Was gonna make it big and not be beat</div>
+<div class="chords">Am                                              F</div>
+<div class="lyric">Now the neighborhood&#x27;s cracked and torn (Woah-oh!)</div>
+<div class="chords">C</div>
+<div class="lyric">The kids are grown up but their lives are worn (Woah-oh!)</div>
+<div class="chords">G</div>
+<div class="lyric">How can one little street</div>
+<div class="gap"></div>
+<div class="lyric">Swallow so many lives</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">Am</div>
+<div class="lyric">Chances thrown</div>
+<div class="chords">F</div>
+<div class="lyric">Nothing&#x27;s free</div>
+<div class="chords">C                G</div>
+<div class="lyric">Longing for what used to be</div>
+<div class="chords">Am</div>
+<div class="lyric">Still it&#x27;s hard</div>
+<div class="chords">F</div>
+<div class="lyric">Hard to see</div>
+<div class="chords">C                G</div>
+<div class="lyric">Fragile lives, shattered dreams</div>
+<div class="sec">[Verse]</div>
+<div class="chords">Am                                            F</div>
+<div class="lyric">Jamie had a chance, well she really did (Woah-oh!</div>
+<div class="chords">C</div>
+<div class="lyric">Instead she dropped out and had a couple of kids (Woah-oh!)</div>
+<div class="chords">G</div>
+<div class="lyric">Mark still lives at home cause he&#x27;s got no job</div>
+<div class="gap"></div>
+<div class="lyric">Just plays guitar and smokes a lot of pot</div>
+<div class="chords">Am                            F</div>
+<div class="lyric">Jay committed suicide (Woah-oh!)</div>
+<div class="chords">C</div>
+<div class="lyric">Brandon OD&#x27;d and died (Woah-oh!)</div>
+<div class="gap"></div>
+<div class="lyric">What the hell is going on</div>
+<div class="chords">G</div>
+<div class="lyric">cruelest dream, reality</div>
+<div class="sec">[Chorus]</div>
+<div class="chords">Am</div>
+<div class="lyric">Chances thrown</div>
+<div class="chords">F</div>
+<div class="lyric">Nothing&#x27;s free</div>
+<div class="chords">C                G</div>
+<div class="lyric">Longing for what used to be</div>
+<div class="chords">Am</div>
+<div class="lyric">Still it&#x27;s hard</div>
+<div class="chords">F</div>
+<div class="lyric">Hard to see</div>
+<div class="chords">C                G</div>
+<div class="lyric">Fragile lives, shattered dreams</div>
+<div class="chords">Am</div>
+<div class="lyric">Chances thrown</div>
+<div class="chords">F</div>
+<div class="lyric">Nothing&#x27;s free</div>
+<div class="chords">C                G</div>
+<div class="lyric">Longing for what used to be</div>
+<div class="chords">Am</div>
+<div class="lyric">Still it&#x27;s hard</div>
+<div class="chords">F</div>
+<div class="lyric">Hard to see</div>
+<div class="chords">C                G</div>
+<div class="lyric">Fragile lives, shattered dreams</div>
+  </div>
+
+</div>
+</div>
+<div id="scrollbar"></div>
+<script>
+const NOTES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+function sroot(el){ return el.closest('.songpage') || document.body; }
+
+function transposeChord(token, shift) {
+  const pm = token.match(/^(\(+)(.*?)(\)+)$/);
+  const pre = pm ? pm[1] : '', core = pm ? pm[2] : token, post = pm ? pm[3] : '';
+  const m = core.match(/^([A-Ga-g])([#b]?)(.*)$/);
+  if (!m) return token;
+  let note = m[1].toUpperCase();
+  let acc = m[2];
+  let suffix = m[3];
+  if (acc === "b") {
+    const flatMap = {"Db":"C#","Eb":"D#","Gb":"F#","Ab":"G#","Bb":"A#"};
+    const key = note + "b";
+    if (flatMap[key]) { note = flatMap[key][0]; acc = "#"; }
+    else return token;
+  }
+  const idx = NOTES.indexOf(note + acc);
+  if (idx === -1) return token;
+  return pre + NOTES[(idx + shift + 12) % 12] + suffix + post;
+}
+
+function applyShift(root, shift) {
+  root.dataset.shift = shift;
+  root.querySelectorAll('.chords, .chords-i').forEach(el => {
+    const text = el.dataset.orig || (el.dataset.orig = el.textContent);
+    el.textContent = text.split(/(\s+)/).map(tok => {
+      if (/^\s+$/.test(tok) || !tok) return tok;
+      if (/^[xX×]\d+$/.test(tok) || /^[()]+$/.test(tok)) return tok;
+      return transposeChord(tok, shift);
+    }).join('');
+  });
+  const lb = root.querySelector('.shiftLabel');
+  if (lb) lb.textContent = shift === 0 ? '' : (shift > 0 ? '+' + shift : shift) + ' пт';
+}
+
+function transpose(btn, delta) {
+  const root = sroot(btn);
+  let shift = parseInt(root.dataset.shift || '0', 10);
+  shift = (delta === 0) ? 0 : shift + delta;
+  applyShift(root, shift);
+  saveShift(root);
+}
+
+function toggleDetail(id, el) {
+  const r = document.getElementById(id);
+  if (!r) return;
+  const open = r.style.display !== 'none';
+  r.style.display = open ? 'none' : 'table-row';
+  el.classList.toggle('on', !open);
+}
+
+function notePc(name) {
+  const m = (name || '').match(/^([A-Ga-g])([#b]?)/);
+  if (!m) return -1;
+  if (m[2] === 'b') {
+    const flats = {"Db":1,"Eb":3,"Gb":6,"Ab":8,"Bb":10};
+    return flats[m[1].toUpperCase() + 'b'] !== undefined ? flats[m[1].toUpperCase() + 'b'] : -1;
+  }
+  return NOTES.indexOf(m[1].toUpperCase() + m[2]);
+}
+
+function setSongKey(sel) {
+  const root = sroot(sel);
+  const fallback = function () {
+    // file:// или сервер недоступен — сдвигаем аккорды локально, без сохранения.
+    // data-cur — тональность при загрузке; applyShift ставит АБСОЛЮТНЫЙ
+    // локальный сдвиг от неё, поэтому повторные выборы тоже корректны.
+    const cur = notePc(sel.dataset.cur), tgt = notePc(sel.value);
+    if (cur >= 0 && tgt >= 0) {
+      applyShift(root, (tgt - cur + 12) % 12);
+    } else {
+      sel.value = sel.dataset.cur || sel.value;
+    }
+  };
+  const fd = new URLSearchParams();
+  fd.append('key', sel.value);
+  fetch('/songs/' + sel.dataset.sid + '/key', { method: 'POST', body: fd })
+    .then(r => { if (r.ok) location.reload(); else fallback(); })
+    .catch(fallback);
+}
+
+function setFontSize(btn, delta) {
+  const root = sroot(btn);
+  let fs = parseInt(root.dataset.fs || '15', 10);
+  fs = Math.min(30, Math.max(10, fs + delta));
+  root.dataset.fs = fs;
+  root.querySelectorAll('.sheet').forEach(el => { el.style.fontSize = fs + 'px'; });
+}
+
+let _saveTimer = null;
+function saveShift(root) {
+  const sid = root.dataset.songId;
+  if (!sid) return;
+  const eff = (parseInt(root.dataset.baseShift || '0', 10) +
+               parseInt(root.dataset.shift || '0', 10) + 12) % 12;
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => {
+    fetch('/songs/' + sid + '/shift', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'shift=' + eff
+    }).then(r => {
+      if (r.ok) { root.dataset.baseShift = String(eff); root.dataset.shift = '0'; }
+    }).catch(() => {});
+  }, 700);
+}
+
+let scrollTimer = null;
+let _scrollSpeed = 1;
+let _scrollPos = 0;
+function setScrollSpeed(sel) { _scrollSpeed = parseFloat(sel.value) || 1; }
+function toggleScroll(btn) {
+  if (scrollTimer) {
+    clearInterval(scrollTimer);
+    scrollTimer = null;
+    document.querySelectorAll('.scrollbtn').forEach(b => {
+      b.classList.remove('on'); b.textContent = '▶ Автопрокрутка';
+    });
+  } else {
+    _scrollPos = scrollY;
+    scrollTimer = setInterval(() => {
+      if (Math.abs(scrollY - _scrollPos) > 1) _scrollPos = scrollY; // ручная подкрутка
+      _scrollPos += _scrollSpeed / 2;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      if (_scrollPos >= max) { _scrollPos = max; window.scrollTo(0, _scrollPos); toggleScroll(btn); return; }
+      window.scrollTo(0, _scrollPos);
+      const bar = document.getElementById('scrollbar');
+      if (bar) bar.style.width = (max > 0 ? (_scrollPos / max * 100) : 0) + '%';
+    }, 50);
+    document.querySelectorAll('.scrollbtn').forEach(b => {
+      b.classList.add('on'); b.textContent = '⏸ Стоп';
+    });
+  }
+}
+// Панель настроек прячется при прокрутке вниз, появляется при прокрутке вверх
+let _lastScrollY = scrollY;
+addEventListener('scroll', () => {
+  const y = scrollY;
+  document.body.classList.toggle('hide-ctrl', y > 60 && y > _lastScrollY);
+  _lastScrollY = y;
+}, { passive: true });
+
+function toggleChords(btn) {
+  const root = sroot(btn);
+  const hid = root.classList.toggle('hidetchords');
+  btn.textContent = hid ? 'Показать аккорды' : 'Скрыть аккорды';
+  btn.classList.toggle('on', hid);
+}
+
+function toggleTheme(btn) {
+  const day = document.body.classList.toggle('day');
+  localStorage.setItem('reh-theme', day ? 'day' : 'night');
+  btn.textContent = day ? '🌙 Ночь' : '☀️ День';
+}
+(function () {
+  if (localStorage.getItem('reh-theme') === 'day') {
+    document.body.classList.add('day');
+    const b = document.querySelector('.themebtn');
+    if (b) b.textContent = '🌙 Ночь';
+  }
+  // В скачанном файле (file://) ссылка на сервер не работает — прячем
+  if (location.protocol === 'file:') {
+    document.querySelectorAll('a[href="/"]').forEach(a => { a.style.display = 'none'; });
+  }
+})();
+
+// Листание песен стрелками клавиатуры и свайпом (без возврата в оглавление)
+function curSongPage() {
+  return Array.from(document.querySelectorAll('.songpage'))
+    .find(p => p.style.display !== 'none');
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  const p = curSongPage();
+  if (!p) return;
+  const t = e.key === 'ArrowLeft' ? p.dataset.prev : p.dataset.next;
+  if (t) location.hash = t;
+});
+let _tx = null, _ty = null;
+document.addEventListener('touchstart', e => {
+  _tx = e.touches[0].clientX; _ty = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (_tx === null) return;
+  const dx = e.changedTouches[0].clientX - _tx;
+  const dy = e.changedTouches[0].clientY - _ty;
+  _tx = _ty = null;
+  // листаем только при явно горизонтальном свайпе: вертикальный скролл
+  // и случайные диагонали не должны переключать песню
+  if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  const p = curSongPage();
+  if (!p) return;
+  const t = dx < 0 ? p.dataset.next : p.dataset.prev;  // свайп влево — следующая
+  if (t) location.hash = t;
+}, { passive: true });
+
+function route() {
+  const h = (location.hash || '').replace(/^#/, '');
+  let found = false;
+  document.querySelectorAll('.page').forEach(p => {
+    const on = p.id === (h || 'toc');
+    p.style.display = on ? 'block' : 'none';
+    if (on) found = true;
+  });
+  if (!found) {
+    const t = document.getElementById('toc');
+    if (t) t.style.display = 'block';
+  }
+  document.querySelectorAll('table.toc a').forEach(a => {
+    const tr = a.closest('tr');
+    if (tr) tr.classList.toggle('active', a.getAttribute('href') === '#' + h);
+  });
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
